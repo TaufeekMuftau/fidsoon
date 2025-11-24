@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIDSON • Select Your Investment Plan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --blue: #1E90FF;
+      --blue-dark: #1C6DD0;
+      --green: #00cc99;
+      --green-dark: #00b386;
+      --white: #ffffff;
+      --gray: #333333;
+      --red: #ff4d4d;
+      --shadow: rgba(0, 0, 0, 0.2);
+      --transition: all 0.3s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #e6fff9, #f0faff);
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 20px var(--shadow);
+      border-radius: 0 0 15px 15px;
+    }
+    header .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+    .wallet-balance {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    /* MAIN CONTENT */
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      color: var(--blue-dark);
+      text-align: left;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 1.2rem;
+      color: var(--gray);
+      text-align: left;
+      margin-bottom: 30px;
+    }
+
+    /* PLANS GRID */
+    .plans-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .plan-card {
+      background: var(--white);
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+      transition: var(--transition);
+      position: relative;
+      border: 2px solid transparent;
+    }
+    .plan-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+    .plan-card.popular {
+      border-color: var(--green);
+      transform: scale(1.02);
+    }
+    .plan-card.popular::after {
+      content: "Popular";
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: var(--green);
+      color: var(--white);
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .plan-card.purchased {
+      border-color: var(--blue);
+    }
+    .plan-card.purchased::before {
+      content: "Active";
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      background: var(--blue);
+      color: var(--white);
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .plan-name {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+      margin-bottom: 10px;
+    }
+    .capital {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--green);
+      margin: 10px 0;
+    }
+    .daily {
+      font-size: 1.1rem;
+      color: var(--gray);
+      background: #e6fff9;
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .total {
+      font-size: 1.2rem;
+      color: var(--blue-dark);
+      font-weight: 600;
+      margin: 10px 0;
+    }
+    .btn-buy, .btn-claim {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      color: var(--white);
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: var(--transition);
+    }
+    .btn-buy:hover, .btn-claim:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    .btn-buy:disabled, .btn-claim:disabled {
+      background: #999;
+      cursor: not-allowed;
+      transform: none;
+      opacity: 0.7;
+    }
+    .countdown {
+      font-size: 1rem;
+      color: var(--red);
+      font-weight: 600;
+      margin-top: 10px;
+      text-align: center;
+    }
+    .purchased .countdown {
+      color: var(--green);
+    }
+
+    /* NO PLANS */
+    .no-plans {
+      text-align: center;
+      color: var(--gray);
+      font-size: 1.1rem;
+      padding: 20px;
+      background: var(--white);
+      border-radius: 15px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    .no-plans a {
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .retry-btn {
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: var(--white);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+      display: inline-block;
+    }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+    .modal.active {
+      display: flex;
+    }
+    .modal-content {
+      background: var(--white);
+      padding: 30px;
+      border-radius: 15px;
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      animation: pop 0.4s ease;
+    }
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-content h2 {
+      font-size: 1.8rem;
+      color: var(--blue-dark);
+      margin-bottom: 15px;
+    }
+    .modal-content p {
+      font-size: 1.1rem;
+      color: var(--gray);
+      margin: 10px 0;
+    }
+    .modal-content .capital {
+      font-size: 1.8rem;
+    }
+    .modal-content button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: var(--transition);
+    }
+    .modal-content .btn-buy {
+      background: var(--blue);
+    }
+    .modal-content .btn-buy:hover {
+      background: var(--blue-dark);
+    }
+    .modal-content .cancel-btn {
+      background: none;
+      color: var(--gray);
+      border: none;
+    }
+    .low-balance .btn-buy {
+      background: var(--red);
+    }
+    .low-balance .btn-buy:hover {
+      background: #e63939;
+    }
+
+    /* LOADER */
+    .loader {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 50%;
+      box-shadow: 0 5px 15px var(--shadow);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .loader.active {
+      display: flex;
+    }
+    .loader::before {
+      content: '';
+      width: 30px;
+      height: 30px;
+      border: 4px solid var(--green);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--green);
+      color: var(--white);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      z-index: 3000;
+      animation: slideIn 0.5s ease;
+      box-shadow: 0 5px 15px var(--shadow);
+      max-width: 300px;
+    }
+    .toast.success { background: var(--green); }
+    .toast.gold { background: linear-gradient(90deg, #FFD700, #FFA500); color: var(--gray); }
+    .toast.error { background: var(--red); }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* RESPONSIVE */
+    @media (min-width: 768px) {
+      h1 { font-size: 3rem; }
+      .plans-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 480px) {
+      h1 { font-size: 2rem; }
+      .subtitle { font-size: 1rem; }
+      .plan-card { padding: 20px; }
+      .capital { font-size: 1.8rem; }
+    }
+  /* BOTTOM NAVIGATION - CLEAN, FIXED & MOBILE PERFECT */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 10px 8px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+  border-top: 1px solid #eee;
+  border-radius: 20px 20px 0 0;
+  backdrop-filter: blur(10px);
+}
+
+.bottom-nav a {
+  color: #666;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 10px 0;
+  flex: 1;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.bottom-nav a i {
+  font-size: 1.5rem;
+  display: block;
+  margin-bottom: 4px;
+  transition: all 0.3s ease;
+}
+
+.bottom-nav a span {
+  display: block;
+  font-size: 0.75rem;
+}
+
+/* Active & Hover State - Green Color */
+.bottom-nav a.active,
+.bottom-nav a:hover {
+  color: #00cc99;
+  background: rgba(0, 204, 153, 0.1);
+}
+
+.bottom-nav a.active i,
+.bottom-nav a:hover i {
+  transform: scale(1.15);
+  color: #00cc99;
+}
+
+/* Optional: Add a little floating effect on active */
+.bottom-nav a.active {
+  transform: translateY(-4px);
+}
+  </style>
+</head>
+<body>
+  <!-- LOADER -->
+  <div class="loader" id="loader"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="container">
+      <div class="logo">FIDSON</div>
+      <div class="wallet-balance">Wallet: <span id="liveWallet">₦0</span></div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+    <h1>Select Your Plan</h1>
+    <p class="subtitle">Grow your wealth with secure, high-return investment plans.</p>
+    <div id="plansGrid" class="plans-grid">
+      <p>Loading plans...</p>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal" id="buyModal">
+    <div class="modal-content">
+      <h2>Confirm Plan Activation</h2>
+      <div class="capital" id="modalCapital">₦20,000</div>
+      <p>Earn <strong id="modalDaily">₦2,200</strong> daily</p>
+      <p>Total: <strong id="modalTotal">₦88,000</strong> in 40 days</p>
+      <button class="btn-buy" id="confirmBtn">Activate Plan</button>
+      <button class="cancel-btn" onclick="closeModal('buyModal')">Cancel</button>
+    </div>
+  </div>
+
+  <!-- LOW BALANCE MODAL -->
+  <div class="modal" id="lowBalanceModal">
+    <div class="modal-content low-balance">
+      <h2>Low Balance</h2>
+      <p>Need: <strong id="neededAmount"></strong></p>
+      <p>Current: <strong id="currentBalance"></strong></p>
+      <button class="btn-buy" onclick="location.href='deposit.html'">Fund Wallet</button>
+      <button class="cancel-btn" onclick="closeModal('lowBalanceModal')">Cancel</button>
+    </div>
+  </div>
+<div class="bottom-nav">
+  <a href="Home.html" class="active">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a href="plans.html">
+    <i class="fas fa-coins"></i>
+    <span>Plans</span>
+  </a>
+  <a href="dashboard.html">
+    <i class="fas fa-tachometer-alt"></i>
+    <span>Dashboard</span>
+  </a>
+    <a href="ref.html">
+    <i class="fas fa-share"></i>
+    <span>Referral</span>
+  </a>
+  <a href="deposit.html">
+    <i class="fas fa-wallet"></i>
+    <span>Deposit</span>
+  </a>
+  <a href="account.html">
+    <i class="fas fa-user"></i>
+    <span>Account</span>
+  </a>
+</div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { 
+      getFirestore, doc, getDoc, runTransaction, serverTimestamp, 
+      increment, collection, getDocs, arrayUnion 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
+      authDomain: "cashvibes-c86f6.firebaseapp.com",
+      projectId: "cashvibes-c86f6",
+      storageBucket: "cashvibes-c86f6.firebasestorage.app",
+      messagingSenderId: "164977046373",
+      appId: "1:164977046373:web:19f8a637a46cd6e576e78c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const plans = [
+      { id: 1, name: "PW1", capital: 5000, daily: 500, total: 12000 },
+      { id: 2, name: "PW2", capital: 10000, daily: 1000, total: 24800, popular: true },
+      { id: 3, name: "PW3", capital: 20000, daily: 2000, total: 64000 },
+      { id: 4, name: "PW4", capital: 30000, daily: 3000, total: 132000 },
+      { id: 5, name: "PW5", capital: 50000, daily: 5000, total: 272000 },
+      { id: 6, name: "PW6", capital: 100000, daily: 10000, total: 700000, popular: true },
+      { id: 7, name: "PW7", capital: 200000, daily: 20000, total: 1440000 },
+      { id: 8, name: "PW8", capital: 300000, daily: 35000, total: 3000000, popular: true },
+      { id: 9, name: "PW9", capital: 500000, daily: 45000, total: 6400000 },
+      { id: 10, name: "Legend", capital: 1000000, daily: 100000, total: 10000000, popular: true }
+    ];
+
+    let userData = { wallet: 0, plans: [], referralChain: [] };
+    let currentUser = null;
+    let isProcessing = false;
+    const timers = new Map();
+    let selectedPlan = null;
+    let claimCooldown = new Set();
+
+    const money = n => "₦" + Number(n || 0).toLocaleString('en-NG');
+
+    function formatTime(ms) {
+      if (ms <= 0) return "Claim Now!";
+      const h = String(Math.floor(ms / 3600000)).padStart(2, '0');
+      const m = String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0');
+      const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    function toMillis(ts) {
+      if (!ts) return Date.now();
+      return ts.toMillis ? ts.toMillis() : ts;
+    }
+
+    async function refreshData() {
+      if (!currentUser) {
+        toast("No user authenticated.", "error");
+        return;
+      }
+      const loader = document.getElementById('loader');
+      loader.classList.add('active');
+      try {
+        const snap = await getDoc(doc(db, 'users', currentUser.uid));
+        if (!snap.exists()) {
+          throw new Error("User data not found. Please contact support.");
+        }
+        userData = snap.data();
+        userData.wallet = userData.wallet || 0;
+        userData.plans = userData.plans || [];
+        userData.referralChain = userData.referralChain || [];
+
+        document.getElementById('liveWallet').textContent = money(userData.wallet);
+        await renderPlans();
+      } catch (e) {
+        console.error('Refresh error:', e);
+        let errorMsg = "Failed to load data. Please try again.";
+        if (e.code === 'permission-denied') {
+          errorMsg = "Access denied. Check Firebase permissions.";
+        } else if (e.code === 'unavailable') {
+          errorMsg = "Network error. Please check your connection.";
+        }
+        toast(errorMsg, "error");
+      } finally {
+        loader.classList.remove('active');
+      }
+    }
+
+    async function renderPlans() {
+      const grid = document.getElementById('plansGrid');
+      grid.innerHTML = '<p>Loading plans...</p>';
+      const loader = document.getElementById('loader');
+      loader.classList.add('active');
+
+      try {
+        const activeSnap = await getDocs(collection(db, `users/${currentUser.uid}/activePlans`));
+        const activePlans = {};
+        activeSnap.forEach(d => {
+          const data = d.data();
+          if (data.id && data.active !== false) {
+            activePlans[data.id] = { ...data, docId: d.id };
+          }
+        });
+
+        const ownedIds = new Set(userData.plans.map(p => p.id));
+
+        if (plans.length === 0) {
+          grid.innerHTML = `
+            <div class="no-plans">
+              No plans available. <a href="deposit.html">Fund your wallet to start investing!</a>
+              <div class="retry-btn" onclick="refreshData()">Retry</div>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = plans.map((p, i) => {
+          const owned = ownedIds.has(p.id);
+          let status = '', extra = '';
+
+          if (owned && activePlans[p.id]) {
+            const plan = activePlans[p.id];
+            const last = toMillis(plan.lastUpdate) || toMillis(plan.startDate);
+            const next = last + 24 * 60 * 60 * 1000;
+            const now = Date.now();
+
+            if (now >= next && plan.daysLeft > 0) {
+              status = 'claimable';
+              extra = `<button class="btn-claim" data-doc="${plan.docId}" data-daily="${p.daily}">Claim ${money(p.daily)}</button>`;
+            } else {
+              const left = next - now;
+              extra = `<div class="countdown">Next claim: <span class="timer" data-doc="${plan.docId}" data-next="${next}">${formatTime(left)}</span></div>`;
+            }
+            status = 'purchased';
+          }
+
+          return `
+            <div class="plan-card ${p.popular ? 'popular' : ''} ${status}" data-plan-id="${p.id}">
+              <h3 class="plan-name">${p.name} Plan</h3>
+              <div class="capital">${money(p.capital)}</div>
+              <div class="daily">${money(p.daily)} / day</div>
+              <div class="total">Total: ${money(p.total)}</div>
+              ${owned ? extra : `<button class="btn-buy" data-plan-index="${i}">Buy Plan</button>`}
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.timer').forEach(el => {
+          const docId = el.dataset.doc;
+          const next = +el.dataset.next;
+          startTimer(docId, next, el);
+        });
+
+        setupEventDelegation();
+      } catch (err) {
+        console.error('Render plans error:', err);
+        let errorMsg = "Failed to load plans.";
+        if (err.code === 'permission-denied') {
+          errorMsg = "Permission denied. Check Firebase rules.";
+        } else if (err.code === 'unavailable') {
+          errorMsg = "Network error. Check your connection.";
+        }
+        grid.innerHTML = `
+          <div class="no-plans">
+            ${errorMsg} <a href="deposit.html">Fund your wallet</a> or try again.
+            <div class="retry-btn" onclick="refreshData()">Retry</div>
+          </div>
+        `;
+        toast(errorMsg, 'error');
+      } finally {
+        loader.classList.remove('active');
+      }
+    }
+
+    function startTimer(docId, nextClaim, el) {
+      if (timers.has(docId)) clearInterval(timers.get(docId));
+      const int = setInterval(() => {
+        const left = nextClaim - Date.now();
+        if (left <= 0) {
+          el.textContent = "Claim Now!";
+          clearInterval(int);
+          timers.delete(docId);
+          renderPlans();
+        } else {
+          el.textContent = formatTime(left);
+        }
+      }, 1000);
+      timers.set(docId, int);
+    }
+
+    function setupEventDelegation() {
+      const grid = document.getElementById('plansGrid');
+      grid.onclick = (e) => {
+        const buyBtn = e.target.closest('.btn-buy');
+        const claimBtn = e.target.closest('.btn-claim');
+
+        if (buyBtn && !isProcessing) {
+          const index = buyBtn.dataset.planIndex;
+          const plan = plans[index];
+          selectedPlan = plan;
+          tryBuy(plan);
+        }
+
+        if (claimBtn && !isProcessing) {
+          const docId = claimBtn.dataset.doc;
+          const daily = +claimBtn.dataset.daily;
+          if (claimCooldown.has(docId)) return;
+          claimCooldown.add(docId);
+          claimEarnings(docId, daily, claimBtn);
+        }
+      };
+    }
+
+    function tryBuy(plan) {
+      if ((userData.wallet || 0) >= plan.capital) {
+        document.getElementById('modalCapital').textContent = money(plan.capital);
+        document.getElementById('modalDaily').textContent = money(plan.daily);
+        document.getElementById('modalTotal').textContent = money(plan.total);
+        document.getElementById('buyModal').classList.add('active');
+      } else {
+        document.getElementById('neededAmount').textContent = money(plan.capital);
+        document.getElementById('currentBalance').textContent = money(userData.wallet || 0);
+        document.getElementById('lowBalanceModal').classList.add('active');
+      }
+    }
+
+    window.closeModal = id => {
+      const modal = document.getElementById(id);
+      if (modal) modal.classList.remove('active');
+    };
+
+    async function payReferralBonus(amount, buyerUid) {
+      try {
+        const buyerSnap = await getDoc(doc(db, 'users', buyerUid));
+        if (!buyerSnap.exists()) return;
+        const chain = buyerSnap.data().referralChain || [];
+        if (!chain.length) return;
+
+        const rates = [0.20, 0.02, 0.01];
+        for (let i = 0; i < Math.min(chain.length, 3); i++) {
+          const bonus = Math.floor(amount * rates[i]);
+          if (bonus <= 0) continue;
+          const uplineRef = doc(db, 'users', chain[i]);
+          await runTransaction(db, async t => {
+            const s = await t.get(uplineRef);
+            if (s.exists()) {
+              t.update(uplineRef, { 
+                wallet: increment(bonus), 
+                totalEarned: increment(bonus),
+                [`referralBonusL${i+1}`]: increment(bonus)
+              });
+            }
+          });
+        }
+      } catch (e) {
+        console.error("Referral error:", e);
+        toast("Failed to process referral bonus.", "error");
+      }
+    }
+
+    async function claimEarnings(docId, daily, btn) {
+      if (isProcessing) return;
+      isProcessing = true;
+      btn.disabled = true;
+      btn.textContent = "Claiming...";
+
+      try {
+        const ref = doc(db, `users/${currentUser.uid}/activePlans`, docId);
+        await runTransaction(db, async t => {
+          const s = await t.get(ref);
+          if (!s.exists()) throw new Error("Plan not found");
+          const p = s.data();
+          const last = toMillis(p.lastUpdate) || toMillis(p.startDate);
+          const now = Date.now();
+          if (now - last < 24*60*60*1000 - 5000) throw new Error("Wait 24 hours");
+          const left = Math.max(0, p.daysLeft - 1);
+          t.update(ref, { lastUpdate: serverTimestamp(), daysLeft: left });
+          t.update(doc(db, 'users', currentUser.uid), { wallet: increment(daily) });
+          if (left === 0) t.update(ref, { active: false });
+        });
+
+        toast(`${money(daily)} claimed!`, 'gold');
+        await refreshData();
+      } catch (e) {
+        toast(e.message || "Claim failed.", 'error');
+      } finally {
+        isProcessing = false;
+        btn.disabled = false;
+        btn.textContent = `Claim ${money(daily)}`;
+        claimCooldown.delete(docId);
+      }
+    }
+
+    document.getElementById('confirmBtn').onclick = async () => {
+      if (isProcessing || !selectedPlan) return;
+      isProcessing = true;
+      const btn = document.getElementById('confirmBtn');
+      btn.disabled = true;
+      btn.textContent = "Activating...";
+      const plan = selectedPlan;
+      const docId = `plan_${Date.now()}_${plan.id}`;
+
+      try {
+        await runTransaction(db, async t => {
+          const uRef = doc(db, 'users', currentUser.uid);
+          const s = await t.get(uRef);
+          if (!s.exists()) throw new Error("User not found");
+          const wallet = s.data().wallet || 0;
+          if (wallet < plan.capital) throw new Error("Insufficient balance");
+
+          const now = serverTimestamp();
+          const obj = {
+            id: plan.id,
+            name: plan.name + " Plan",
+            capital: plan.capital,
+            dailyEarning: plan.daily,
+            totalReturn: plan.total,
+            days: 40,
+            daysLeft: 40,
+            active: true,
+            startDate: now,
+            lastUpdate: now
+          };
+
+          t.update(uRef, { 
+            wallet: increment(-plan.capital), 
+            totalInvested: increment(plan.capital),
+            plans: arrayUnion({ id: plan.id, planId: docId })
+          });
+          t.set(doc(db, 'users', currentUser.uid, 'activePlans', docId), obj);
+        });
+
+        await payReferralBonus(plan.capital, currentUser.uid);
+        selectedPlan = null;
+        closeModal('buyModal');
+        toast(`${plan.name} Plan Activated!`, 'gold');
+        await refreshData();
+      } catch (e) {
+        console.error(e);
+        toast(e.message || "Activation failed.", 'error');
+      } finally {
+        isProcessing = false;
+        btn.disabled = false;
+        btn.textContent = "Activate Plan";
+      }
+    };
+
+    function toast(msg, type = "success") {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<strong>${msg}</strong>`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 6000);
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        toast("Please log in to view plans.", "error");
+        setTimeout(() => location.href = "login.html", 3000);
+        return;
+      }
+      currentUser = user;
+      await refreshData();
+      setInterval(refreshData, 60000);
+    });
+
+    window.addEventListener('beforeunload', () => {
+      timers.forEach(clearInterval);
+    });
+  </script>
+</body>
+</html>

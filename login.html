@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIDSON • Log In to Your Journey</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    :root {
+      --blue: #1E90FF;
+      --blue-dark: #1C6DD0;
+      --green: #00cc99;
+      --green-dark: #00b386;
+      --white: #ffffff;
+      --gray: #333333;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(45deg, var(--blue), var(--green));
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 30px;
+      overflow: hidden;
+    }
+
+    .container {
+      max-width: 500px;
+      width: 100%;
+      background: var(--white);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+      position: relative;
+      animation: slideIn 1s ease-out;
+    }
+    @keyframes slideIn {
+      from { transform: translateX(-100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .header {
+      text-align: left;
+      margin-bottom: 30px;
+    }
+    .logo {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+      letter-spacing: 2px;
+    }
+    .tagline {
+      font-size: 1.2rem;
+      color: var(--gray);
+      font-weight: 400;
+      margin-top: 5px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 20px;
+    }
+    .input-group {
+      position: relative;
+    }
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--blue-dark);
+      margin-bottom: 8px;
+    }
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid var(--green);
+      border-radius: 10px;
+      font-size: 1rem;
+      outline: none;
+      background: #f0faff;
+      transition: all 0.3s ease;
+    }
+    input:focus {
+      border-color: var(--blue-dark);
+      box-shadow: 0 0 15px rgba(30, 144, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .eye {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--green-dark);
+      transition: color 0.3s;
+    }
+    .eye:hover { color: var(--blue-dark); }
+
+    .btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all 0.3s ease;
+    }
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 204, 153, 0.4);
+    }
+    .btn:active { transform: translateY(0); }
+
+    .signup-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 1rem;
+      color: var(--gray);
+    }
+    .signup-link a {
+      color: var(--blue-dark);
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .signup-link a:hover {
+      color: var(--green-dark);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 15px 40px;
+      border-radius: 10px;
+      color: var(--white);
+      font-weight: 600;
+      z-index: 1000;
+      animation: slideUp 0.5s ease;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    .toast.success { background: var(--green); }
+    .toast.error { background: #ff4d4d; }
+    .toast.gold { background: linear-gradient(90deg, #FFD700, #FFA500); color: var(--gray); }
+    @keyframes slideUp {
+      from { transform: translateY(100px) translateX(-50%); opacity: 0; }
+      to { transform: translateY(0) translateX(-50%); opacity: 1; }
+    }
+
+    .particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: linear-gradient(45deg, var(--blue), var(--green));
+      border-radius: 50%;
+      opacity: 0.5;
+      animation: float 12s infinite linear;
+    }
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(1); }
+      100% { transform: translateY(-100px) scale(0.5); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <div class="container">
+    <div class="header">
+      <div class="logo">FIDSON</div>
+      <p class="tagline">Welcome back to your journey</p>
+    </div>
+
+    <form id="loginForm" class="form-grid">
+      <div class="input-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" required placeholder="Enter your email">
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" required placeholder="Enter your password">
+        <span class="eye" id="togglePass">Show</span>
+      </div>
+
+      <button type="submit" class="btn">LOG IN TO FIDSON</button>
+    </form>
+
+    <p class="signup-link">
+      New to FIDSON? <a href="index.html">Join now</a>
+    </p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
+      authDomain: "cashvibes-c86f6.firebaseapp.com",
+      projectId: "cashvibes-c86f6",
+      storageBucket: "cashvibes-c86f6.firebasestorage.app",
+      messagingSenderId: "164977046373",
+      appId: "1:164977046373:web:19f8a637a46cd6e576e78c"
+    });
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Floating particles
+    const particles = document.getElementById('particles');
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDelay = Math.random() * 12 + 's';
+      p.style.animationDuration = 8 + Math.random() * 8 + 's';
+      particles.appendChild(p);
+    }
+
+    // Password toggle
+    document.getElementById('togglePass').onclick = () => {
+      const pw = document.getElementById('password');
+      const eye = document.getElementById('togglePass');
+      if (pw.type === "password") {
+        pw.type = "text";
+        eye.textContent = "Hide";
+      } else {
+        pw.type = "password";
+        eye.textContent = "Show";
+      }
+    };
+
+    function toast(msg, type = "success") {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    }
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      toast("Logging you in...");
+
+      try {
+        const res = await signInWithEmailAndPassword(auth, email, password);
+        const user = res.user;
+
+        const snap = await getDoc(doc(db, "users", user.uid));
+        const data = snap.exists() ? snap.data() : {};
+
+        localStorage.setItem("fidson_user", JSON.stringify({
+          uid: user.uid,
+          fullname: data.fullname || "Member",
+          username: data.username || "",
+          email: user.email,
+          wallet: data.wallet || 0,
+          status: data.status || "active"
+        }));
+
+        toast("Welcome back to FIDSON!", "gold");
+        setTimeout(() => location.href = "Home.html", 1500);
+
+      } catch (err) {
+        if (err.code === "auth/user-not-found") {
+          toast("No account found", "error");
+        } else if (err.code === "auth/wrong-password") {
+          toast("Incorrect password", "error");
+        } else if (err.code === "auth/too-many-requests") {
+          toast("Too many attempts. Try later", "error");
+        } else {
+          toast("Login failed. Check details", "error");
+        }
+      }
+    };
+  </script>
+</body>
+</html>

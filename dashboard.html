@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIDSON • Wealth Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    :root {
+      --blue: #1E90FF;
+      --blue-dark: #1C6DD0;
+      --green: #00cc99;
+      --green-dark: #00b386;
+      --white: #ffffff;
+      --gray: #333333;
+      --shadow: rgba(0, 0, 0, 0.15);
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      font-family: 'Poppins', sans-serif;
+      background: #e6fff9;
+      color: var(--gray);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* HEADER */
+    header {
+      background: var(--blue);
+      padding: 15px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+    header .container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+    .user-info {
+      position: relative;
+      cursor: pointer;
+    }
+    .user-info i {
+      font-size: 1.8rem;
+      color: var(--white);
+    }
+    .user-dropdown {
+      display: none;
+      position: absolute;
+      top: 40px;
+      right: 0;
+      background: var(--white);
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 5px 15px var(--shadow);
+      color: var(--gray);
+      font-weight: 600;
+      min-width: 200px;
+      z-index: 1000;
+    }
+    .user-info:hover .user-dropdown {
+      display: block;
+    }
+    .user-dropdown div {
+      font-size: 1rem;
+    }
+    .user-dropdown small {
+      font-size: 0.85rem;
+      color: #666;
+    }
+
+    /* MAIN CONTENT */
+    main {
+      padding: 80px 0 100px;
+    }
+    .welcome {
+      background: var(--white);
+      border-radius: 15px;
+      padding: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px var(--shadow);
+    }
+    .welcome h1 {
+      font-size: 2rem;
+      color: var(--blue-dark);
+      font-weight: 800;
+    }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 5px 15px var(--shadow);
+    }
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      background: #e6fff9;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--green);
+    }
+    .stat-content {
+      flex: 1;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    /* PLANS SECTION */
+    .section-title {
+      font-size: 1.8rem;
+      color: var(--blue-dark);
+      margin: 20px 0 15px;
+      font-weight: 700;
+    }
+    .plans-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .plan-card {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 15px;
+      box-shadow: 0 5px 15px var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .plan-details {
+      flex: 1;
+    }
+    .plan-name {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--blue-dark);
+    }
+    .plan-capital {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--green);
+      margin: 5px 0;
+    }
+    .plan-daily {
+      font-size: 0.9rem;
+      color: #666;
+    }
+    .progress-bar {
+      width: 100px;
+      height: 6px;
+      background: #e0e0e0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 1s ease;
+    }
+    .progress-text {
+      font-size: 0.85rem;
+      color: #666;
+      margin-top: 5px;
+    }
+    .no-plans {
+      text-align: center;
+      color: #666;
+      font-size: 1rem;
+      padding: 20px;
+      background: var(--white);
+      border-radius: 10px;
+      box-shadow: 0 5px 15px var(--shadow);
+    }
+    .no-plans a {
+      color: var(--blue);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    /* ACTION BUTTONS */
+    .actions {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      padding: 15px;
+      box-shadow: 0 -2px 10px var(--shadow);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+    .action-btn {
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--white);
+      flex: 1;
+      text-align: center;
+      transition: all 0.2s ease;
+    }
+    .deposit { background: var(--blue); }
+    .withdraw { background: var(--green); }
+    .action-btn:hover { transform: scale(1.05); }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--green);
+      color: var(--white);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      z-index: 3000;
+      animation: slideIn 0.5s ease;
+      box-shadow: 0 5px 15px var(--shadow);
+      max-width: 300px;
+    }
+    .toast.error { background: #ff4d4d; }
+    .toast.gold { background: #FFD700; color: var(--gray); }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* LOADER */
+    .loader {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 50%;
+      box-shadow: 0 5px 15px var(--shadow);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .loader::before {
+      content: '';
+      width: 30px;
+      height: 30px;
+      border: 4px solid var(--green);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* RESPONSIVE */
+    @media (min-width: 768px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .welcome h1 { font-size: 2.5rem; }
+      .stat-value { font-size: 1.8rem; }
+      .action-btn { padding: 12px 30px; }
+    }
+  
+  </style>
+</head>
+<body>
+  <!-- Loader -->
+  <div class="loader" id="loader"></div>
+
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <div class="logo">FIDSON</div>
+      <div class="user-info">
+        <i class="fas fa-user-circle"></i>
+        <div class="user-dropdown">
+          <div id="userName">Loading...</div>
+          <small id="userPhone"></small>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <section class="welcome">
+      <h1>Welcome, <span id="welcomeName">Investor</span></h1>
+    </section>
+
+    <section class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+        <div class="stat-content">
+          <div class="stat-value" id="walletBalance">₦0.00</div>
+          <div class="stat-label">Available Balance</div>
+        </div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="stat-content">
+          <div class="stat-value" id="totalEarnings">₦0.00</div>
+          <div class="stat-label">Total Earnings</div>
+        </div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon"><i class="fas fa-coins"></i></div>
+        <div class="stat-content">
+          <div class="stat-value" id="dailyIncome">₦0.00</div>
+          <div class="stat-label">Daily Income</div>
+        </div>
+      </article>
+      <article class="stat-card">
+        <div class="stat-icon"><i class="fas fa-users"></i></div>
+        <div class="stat-content">
+          <div class="stat-value" id="refCount">0</div>
+          <div class="stat-label">Referrals</div>
+        </div>
+      </article>
+    </section>
+
+    <section>
+      <h2 class="section-title">Active Plans</h2>
+      <div id="plansGrid" class="plans-list"></div>
+      <p id="noPlans" class="no-plans" style="display:none;">
+        No active plans. <a href="plans.html">Invest now!</a>
+      </p>
+    </section>
+  </main>
+
+  <!-- Action Buttons -->
+  <div class="actions">
+    <a href="deposit.html" class="action-btn deposit">Deposit</a>
+    <a href="withdrawal.html" class="action-btn withdraw">Withdraw</a>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+    import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
+      authDomain: "cashvibes-c86f6.firebaseapp.com",
+      projectId: "cashvibes-c86f6",
+      storageBucket: "cashvibes-c86f6.firebasestorage.app",
+      messagingSenderId: "164977046373",
+      appId: "1:164977046373:web:19f8a637a46cd6e576e78c"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let userData = {};
+
+    const money = (n) => '₦' + Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
+    const toMillis = (ts) => ts?.toMillis?.() ?? ts ?? Date.now();
+
+    const toast = (msg, type = 'success') => {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<strong>${msg}</strong>`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 6000);
+    };
+
+    async function loadDashboard() {
+      if (!auth.currentUser) {
+        toast('Please log in to access your dashboard.', 'error');
+        setTimeout(() => location.href = 'login.html', 3000);
+        return;
+      }
+
+      try {
+        const userSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
+        if (!userSnap.exists()) {
+          throw new Error("User data not found. Please contact support.");
+        }
+
+        userData = userSnap.data();
+        userData.wallet = userData.wallet || 0;
+        userData.totalEarned = userData.totalEarned || 0;
+        userData.referralChain = userData.referralChain || [];
+
+        const plansSnap = await getDocs(collection(db, `users/${auth.currentUser.uid}/activePlans`));
+        const activePlans = plansSnap.docs
+          .map(d => ({ docId: d.id, ...d.data() }))
+          .filter(p => p.active !== false);
+
+        // Update UI
+        document.getElementById('userName').textContent = userData.username || 'Investor';
+        document.getElementById('welcomeName').textContent = userData.username || 'Investor';
+        document.getElementById('userPhone').textContent = userData.phone || 'No phone';
+        document.getElementById('refCount').textContent = userData.referralChain.length;
+        document.getElementById('walletBalance').textContent = money(userData.wallet);
+        document.getElementById('totalEarnings').textContent = money(userData.totalEarned);
+
+        const dailyTotal = activePlans.reduce((sum, p) => sum + (p.dailyEarning || 0), 0);
+        document.getElementById('dailyIncome').textContent = money(dailyTotal);
+
+        // Render Plans
+        const grid = document.getElementById('plansGrid');
+        const noPlans = document.getElementById('noPlans');
+
+        if (activePlans.length === 0) {
+          noPlans.style.display = 'block';
+          grid.innerHTML = '';
+        } else {
+          noPlans.style.display = 'none';
+          grid.innerHTML = activePlans.map(p => {
+            const startMs = toMillis(p.startDate);
+            const lastUpdateMs = toMillis(p.lastUpdate) || startMs;
+            const daysElapsed = Math.floor((lastUpdateMs - startMs) / 86400000);
+            const daysLeft = Math.max(0, 40 - daysElapsed);
+            const progress = Math.min(100, (daysElapsed / 40) * 100);
+
+            return `
+              <div class="plan-card">
+                <div class="plan-details">
+                  <div class="plan-name">${p.name || 'Plan'}</div>
+                  <div class="plan-capital">${money(p.capital)}</div>
+                  <div class="plan-daily">${money(p.dailyEarning)} / day</div>
+                </div>
+                <div>
+                  <div class="progress-bar">
+                    <div class="progress-fill" style="width:${progress}%"></div>
+                  </div>
+                  <div class="progress-text">${daysLeft} days left</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('loader').style.display = 'none';
+      } catch (err) {
+        console.error('Dashboard load error:', err);
+        let errorMsg = 'Failed to load dashboard. Please try again.';
+        if (err.code === 'permission-denied') {
+          errorMsg = 'Access denied. Check Firebase permissions.';
+        } else if (err.code === 'unavailable') {
+          errorMsg = 'Network error. Please check your connection.';
+        }
+        toast(errorMsg, 'error');
+        document.getElementById('loader').style.display = 'none';
+      }
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (!user) {
+        toast('Please log in to access your dashboard.', 'error');
+        setTimeout(() => location.href = 'login.html', 3000);
+        return;
+      }
+      loadDashboard();
+      setInterval(loadDashboard, 30000);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIDSON • Withdraw Funds</title>
+  <meta name="description" content="Withdraw your FIDSON earnings instantly to your bank account."/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="withdrawal.css"/>
+</head>
+<body>
+  <!-- LOADER (GLOBAL, NOT USED BY JS BUT FOR CONSISTENCY) -->
+  <div class="loader" id="globalLoader"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="inner-container">
+      <a href="dashboard.html" class="back-btn">Back</a>
+      <div class="logo">FIDSON</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+    <div class="card">
+      <h1 class="title">Withdraw Earnings</h1>
+      <p class="subtitle">Request payout to your bank account instantly</p>
+
+      <!-- BALANCE DISPLAY -->
+      <div class="balance-box">
+        <div class="label">Available Balance</div>
+        <div class="amount" id="walletBalance">₦0.00</div>
+      </div>
+
+      <!-- FORM -->
+      <form id="withdrawForm">
+        <div class="form-group">
+          <label for="amount">Amount (₦)</label>
+          <input type="number" id="amount" placeholder="Minimum ₦1,000" min="1000" required />
+        </div>
+        <div class="form-group">
+          <label for="bankName">Bank Name</label>
+          <input type="text" id="bankName" placeholder="e.g. GTBank, Opay, Kuda" required />
+        </div>
+        <div class="form-group">
+          <label for="accountNumber">Account Number</label>
+          <input type="text" id="accountNumber" placeholder="10-digit number" maxlength="10" required />
+        </div>
+        <div class="form-group">
+          <label for="accountName">Account Holder Name</label>
+          <input type="text" id="accountName" placeholder="As it appears on bank" required />
+        </div>
+        <button type="submit" class="btn" id="submitBtn">
+          <span id="btnText">Request Withdrawal</span>
+          <i class="fas fa-spinner fa-spin" id="loader" style="display:none;"></i>
+        </button>
+      </form>
+
+      <div id="status" class="status" style="display:none;"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <a href="home.html">Home</a>
+    <a href="plans.html">Plans</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="Ref.html">Referral</a>
+    <a href="withdrawal.html" class="active">Withdraw</a>
+    <a href="account.html">Account</a>
+  </div>
+
+  <script type="module" src="withdrawal.js"></script>
+</body>
+</html>

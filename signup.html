@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIDSON • Join & Start Earning</title>
+  <meta name="description" content="Join FIDSON today and start earning up to 10% daily + referral bonuses!"/>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+
+  <style>
+    :root {
+      --blue: #1E90FF; --blue-dark: #1C6DD0; --green: #00cc99; --green-dark: #00b386;
+      --gold: #FFD700; --white: #ffffff; --gray: #2d2d2d; --light: #f8f9fa;
+      --shadow: rgba(0,0,0,0.15); --transition: all 0.4s ease;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg, #1e3a8a, #065f46);
+      min-height:100vh; display:grid; place-items:center; padding:20px;
+    }
+    .container {
+      max-width:500px; width:100%; background:white; border-radius:28px;
+      padding:50px 40px; box-shadow:0 30px 80px rgba(0,0,0,0.3);
+      position:relative; overflow:hidden;
+    }
+    .logo {
+      font-size:3rem; font-weight:900; text-align:center; margin-bottom:10px;
+      background:linear-gradient(90deg,var(--blue),var(--green));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .tagline {
+      text-align:center; color:#555; font-size:1.1rem; margin-bottom:30px;
+    }
+
+    .ref-badge {
+      position:absolute; top:20px; right:20px; background:var(--green);
+      color:white; padding:8px 18px; border-radius:50px; font-weight:700;
+      font-size:0.9rem; box-shadow:0 5px 15px rgba(0,204,153,0.4);
+      display:none;
+    }
+    .ref-badge.show { display:block; }
+
+    .form-grid { display:grid; gap:20px; }
+    label { font-weight:600; color:var(--blue-dark); font-size:0.95rem; margin-bottom:8px; display:block; }
+    input {
+      width:100%; padding:16px; border:2px solid #e0e0e0; border-radius:14px;
+      font-size:1rem; background:#f8f9fa; transition:var(--transition);
+    }
+    input:focus {
+      outline:none; border-color:var(--green); box-shadow:0 0 0 4px rgba(0,204,153,0.2);
+    }
+    .input-group { position:relative; }
+    .eye {
+      position:absolute; right:15px; top:48px; cursor:pointer;
+      color:var(--green-dark); font-size:1.3rem;
+    }
+
+    .btn {
+      width:100%; padding:18px; background:linear-gradient(90deg,var(--blue),var(--green));
+      color:white; border:none; border-radius:14px; font-size:1.3rem; font-weight:800;
+      cursor:pointer; margin-top:20px; transition:var(--transition);
+      box-shadow:0 10px 30px rgba(0,204,153,0.4);
+    }
+    .btn:hover:not(:disabled) { transform:translateY(-5px); box-shadow:0 20px 40px rgba(0,204,153,0.5); }
+    .btn:disabled { background:#aaa; cursor:not-allowed; }
+
+    .login-link { text-align:center; margin-top:25px; color:#666; }
+    .login-link a { color:var(--blue-dark); font-weight:700; text-decoration:none; }
+    .login-link a:hover { color:var(--green-dark); }
+
+    .toast {
+      position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+      padding:16px 40px; border-radius:16px; color:white; font-weight:700;
+      z-index:9999; animation:slideUp 0.5s ease; box-shadow:0 15px 30px rgba(0,0,0,0.3);
+    }
+    .toast.success { background:var(--green); }
+    .toast.error { background:#e63946; }
+    .toast.gold { background:linear-gradient(90deg,#FFD700,#FFA500); color:#333; }
+    @keyframes slideUp { from{opacity:0; transform:translateY(50px) translateX(-50%);} to{opacity:1; transform:translateY(0) translateX(-50%);} }
+
+    @media (max-width:480px) {
+      .container { padding:40px 25px; }
+      .logo { font-size:2.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="ref-badge" id="refBadge">REFERRED BY</div>
+    
+    <div class="logo">FIDSON</div>
+    <p class="tagline">Join thousands earning daily profits</p>
+
+    <form id="signupForm" class="form-grid">
+      <div class="input-group">
+        <label>Full Name</label>
+        <input type="text" id="fullname" required placeholder="John Doe">
+      </div>
+
+      <div class="input-group">
+        <label>Username <small>(your link: fidson.ng/@username)</small></label>
+        <input type="text" id="username" required placeholder="johnwealth" maxlength="20">
+      </div>
+
+      <div class="input-group">
+        <label>Email Address</label>
+        <input type="email" id="email" required placeholder="john@example.com">
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <input type="password" id="password" required placeholder="••••••••">
+        <i class="fas fa-eye eye" onclick="togglePass('password', this)"></i>
+      </div>
+
+      <div class="input-group">
+        <label>Confirm Password</label>
+        <input type="password" id="confirmPassword" required placeholder="••••••••">
+        <i class="fas fa-eye eye" onclick="togglePass('confirmPassword', this)"></i>
+      </div>
+
+      <button type="submit" class="btn" id="submitBtn">CREATE ACCOUNT</button>
+    </form>
+
+    <p class="login-link">
+      Already have an account? <a href="login.html">Log in here</a>
+    </p>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, setDoc, doc, getDoc, getDocs, query, where, collection, serverTimestamp, arrayUnion } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
+      authDomain: "cashvibes-c86f6.firebaseapp.com",
+      projectId: "cashvibes-c86f6",
+      storageBucket: "cashvibes-c86f6.appspot.com",
+      messagingSenderId: "164977046373",
+      appId: "1:164977046373:web:19f8a637a46cd6e576e78c"
+    });
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const refBadge = document.getElementById('refBadge');
+    const submitBtn = document.getElementById('submitBtn');
+
+    let referrerUID = null;
+
+    // Detect ?ref= from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const refParam = urlParams.get('ref');
+
+    const resolveReferrer = async (param) => {
+      if (!param) {
+        refBadge.textContent = "NO REFERRER";
+        refBadge.classList.remove('show');
+        return null;
+      }
+
+      try {
+        let uid = null;
+        let displayName = param;
+
+        // Case 1: Direct UID
+        if (param.length === 28) {
+          const snap = await getDoc(doc(db, "users", param));
+          if (snap.exists()) {
+            const data = snap.data();
+            displayName = data.username || param.substring(0,10);
+            uid = param;
+          }
+        }
+
+        // Case 2: Username
+        if (!uid) {
+          const q = query(collection(db, "users"), where("username", "==", param.toLowerCase()));
+          const snap = await getDocs(q);
+          if (!snap.empty) {
+            uid = snap.docs[0].id;
+            displayName = snap.docs[0].data().username;
+          }
+        }
+
+        if (uid) {
+          refBadge.textContent = `REFERRED BY @${displayName}`;
+          refBadge.classList.add('show');
+          return uid;
+        } else {
+          refBadge.textContent = "INVALID LINK";
+          refBadge.classList.add('show');
+        }
+      } catch (e) {
+        refBadge.textContent = "INVALID LINK";
+        refBadge.classList.add('show');
+      }
+      return null;
+    };
+
+    if (refParam) {
+      resolveReferrer(refParam).then(uid => {
+        referrerUID = uid;
+      });
+    } else {
+      refBadge.textContent = "NO REFERRER";
+      refBadge.classList.remove('show');
+    }
+
+    window.togglePass = (id, icon) => {
+      const field = document.getElementById(id);
+      if (field.type === "password") {
+        field.type = "text";
+        icon.classList.replace("fa-eye", "fa-eye-slash");
+      } else {
+        field.type = "password";
+        icon.classList.replace("fa-eye-slash", "fa-eye");
+      }
+    };
+
+    const toast = (msg, type = "success") => {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<strong>${msg}</strong>`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 5000);
+    };
+
+    document.getElementById('signupForm').onsubmit = async (e) => {
+      e.preventDefault();
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Creating Account...";
+
+      const fullname = document.getElementById('fullname').value.trim();
+      const rawUsername = document.getElementById('username').value.trim().toLowerCase();
+      const username = rawUsername.replace(/[^a-z0-9]/g, '').substring(0,20);
+      const email = document.getElementById('email').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const confirm = document.getElementById('confirmPassword').value;
+
+      if (!fullname || !username || !email || !password) {
+        toast("Please fill all fields", "error"); return finish();
+      }
+      if (username.length < 3) { toast("Username too short", "error"); return finish(); }
+      if (password !== confirm) { toast("Passwords don't match", "error"); return finish(); }
+      if (password.length < 6) { toast("Password must be 6+ chars", "error"); return finish(); }
+
+      try {
+        // Username taken?
+        const check = await getDocs(query(collection(db, "users"), where("username", "==", username)));
+        if (!check.empty) { toast("Username already taken", "error"); return finish(); }
+
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        const uid = cred.user.uid;
+
+        // Build 3-level referral chain
+        let chain = [];
+        let current = referrerUID;
+        while (current && chain.length < 3) {
+          const snap = await getDoc(doc(db, "users", current));
+          if (!snap.exists()) break;
+          chain.push(current);
+          current = snap.data().referredBy || null;
+        }
+
+        await setDoc(doc(db, "users", uid), {
+          fullname, username, email,
+          wallet: 0, totalInvested: 0, totalEarned: 0,
+          referredBy: referrerUID || null,
+          referralChain: chain,
+          createdAt: serverTimestamp(),
+          status: "active"
+        });
+
+        // Update upliners
+        chain.forEach(async (id) => {
+          await setDoc(doc(db, "users", id), { referralChain: arrayUnion(uid) }, { merge: true });
+        });
+
+        toast("Welcome to FIDSON! Account Created!", "gold");
+        setTimeout(() => location.href = "login.html", 2000);
+
+      } catch (err) {
+        console.error(err);
+        let msg = "Signup failed";
+        if (err.code === "auth/email-already-in-use") msg = "Email already registered";
+        if (err.code === "auth/weak-password") msg = "Password too weak";
+        toast(msg, "error");
+        finish();
+      }
+
+      function finish() {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "CREATE ACCOUNT";
+      }
+    };
+  </script>
+</body>
+</html>

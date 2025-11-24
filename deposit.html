@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIDSON • Deposit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+  <style>
+    :root{--blue:#1E90FF;--green:#00cc99;--gray:#666;--light:#f8fff9;--shadow:rgba(0,0,0,0.15)}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Poppins',sans-serif;background:var(--light);min-height:100vh;padding-bottom:90px;opacity:0;transition:opacity .4s}
+    body.loaded{opacity:1}
+    #globalLoader{position:fixed;top:0;left:0;width:100%;height:100%;background:white;display:flex;align-items:center;justify-content:center;z-index:9999;transition:opacity .4s}
+    #globalLoader::before{content:'';width:50px;height:50px;border:6px solid var(--green);border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite}
+    @keyframes s{to{transform:rotate(360deg)}}
+    header{background:linear-gradient(90deg,var(--blue),var(--green));padding:15px;position:fixed;top:0;left:0;right:0;z-index:1000}
+    .logo{font-size:1.8rem;color:white;font-weight:900}
+    .back-btn{color:white;text-decoration:none;background:rgba(255,255,255,.2);padding:8px 16px;border-radius:20px}
+    .container{max-width:600px;margin:90px auto 20px;padding:0 15px}
+    .card{background:white;border-radius:16px;padding:22px;margin-bottom:20px;box-shadow:0 10px 30px var(--shadow)}
+    .title{font-size:1.7rem;color:var(--blue);text-align:center;font-weight:800;margin-bottom:15px}
+    .account-details{background:#f0fffa;padding:18px;border-radius:12px;line-height:2}
+    .copy-btn{background:var(--green);color:white;border:none;padding:6px 14px;border-radius:8px;margin-left:10px}
+    .warning-note{background:#fffbe6;padding:15px;border-radius:10px;color:#d35400;text-align:center;margin-top:15px;font-weight:600}
+    .form-group{margin-bottom:20px}
+    label{display:block;color:var(--blue);font-weight:700;margin-bottom:8px}
+    input[type=number]{width:100%;padding:15px;border:2px solid #ddd;border-radius:12px;font-size:1.1rem}
+    .file-upload{border:3px dashed var(--green);border-radius:16px;padding:35px 20px;text-align:center;cursor:pointer;background:#f8fff9}
+    .file-upload i{font-size:3rem;color:var(--green);margin-bottom:12px}
+    .file-preview{display:none;flex-direction:column;align-items:center;margin-top:15px;gap:10px}
+    .file-preview img{max-width:300px;border-radius:12px;border:3px solid var(--green)}
+    .btn{width:100%;padding:16px;background:linear-gradient(90deg,var(--blue),var(--green));color:white;border:none;border-radius:12px;font-size:1.2rem;font-weight:800;cursor:pointer;margin-top:15px}
+    .btn.loading{opacity:0.7}
+    .btn i.fa-spinner{display:none;margin-left:10px}
+    .btn.loading i.fa-spinner{display:inline-block;animation:s 1s linear infinite}
+    .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:16px 40px;border-radius:50px;color:white;font-weight:900;z-index:9999;background:var(--green);box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+    .toast.error{background:#e74c3c}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px 8px;box-shadow:0 -4px 20px var(--shadow);display:flex;justify-content:space-around;border-top:1px solid #eee}
+    .bottom-nav a{color:var(--gray);text-decoration:none;font-weight:600;font-size:0.85rem;text-align:center}
+    .bottom-nav a.active{color:var(--blue);font-weight:900}
+    /* BOTTOM NAVIGATION - CLEAN, FIXED & MOBILE PERFECT */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 10px 8px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+  border-top: 1px solid #eee;
+  border-radius: 20px 20px 0 0;
+  backdrop-filter: blur(10px);
+}
+
+.bottom-nav a {
+  color: #666;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 10px 0;
+  flex: 1;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.bottom-nav a i {
+  font-size: 1.5rem;
+  display: block;
+  margin-bottom: 4px;
+  transition: all 0.3s ease;
+}
+
+.bottom-nav a span {
+  display: block;
+  font-size: 0.75rem;
+}
+
+/* Active & Hover State - Green Color */
+.bottom-nav a.active,
+.bottom-nav a:hover {
+  color: #00cc99;
+  background: rgba(0, 204, 153, 0.1);
+}
+
+.bottom-nav a.active i,
+.bottom-nav a:hover i {
+  transform: scale(1.15);
+  color: #00cc99;
+}
+
+/* Optional: Add a little floating effect on active */
+.bottom-nav a.active {
+  transform: translateY(-4px);
+}
+  </style>
+</head>
+<body>
+
+  <div id="globalLoader"><div style="text-align:center"><div style="width:50px;height:50px;border:6px solid var(--green);border-top-color:transparent;border-radius:50%;animation:s 1s linear infinite;margin:0 auto 15px"></div><p style="color:var(--blue);font-weight:700">Loading...</p></div></div>
+
+  <header><div style="max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center"><a href="dashboard.html" class="back-btn">Back</a><div class="logo">FIDSON</div></div></header>
+
+  <div class="container">
+    <div class="card">
+      <h3 class="title">Deposit Account Details</h3>
+      <div class="account-details">
+        <p><strong>Bank Name:</strong> SMARTCASH</p>
+        <p><strong>Account Number:</strong> 0706396870 <button class="copy-btn" onclick="copyAccountNumber()">Copy</button></p>
+        <p><strong>Account Name:</strong> JUSTUS EPHRAIM</p>
+      </div>
+      <div class="warning-note">Only transfer to this account • Send proof via WhatsApp below</div>
+    </div>
+
+    <div class="card">
+      <h3 class="title">Submit Deposit Proof</h3>
+      <form id="depositForm">
+        <div class="form-group">
+          <label>Amount Deposited (₦)</label>
+          <input type="number" id="amount" min="5000" placeholder="Enter amount (min ₦5,000)" required/>
+        </div>
+
+        <div class="form-group">
+          <label>Preview Proof (Optional)</label>
+          <div class="file-upload" id="fileUpload">
+            <i class="fas fa-cloud-upload-alt"></i>
+            <p>Tap to view your screenshot (optional)</p>
+            <input type="file" id="proof" accept="image/*"/>
+            <div class="file-preview" id="filePreview">
+              <img id="previewImage" src="" alt="Preview"/>
+              <span id="fileName"></span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn">
+          <span class="text">SEND PROOF ON WHATSAPP</span>
+          <i class="fas fa-spinner fa-spin"></i>
+        </button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3 class="title">Recent Deposits</h3>
+      <div id="depositList" style="padding:20px;text-align:center;color:#888">Null...</div>
+    </div>
+  </div>
+
+<div class="bottom-nav">
+  <a href="Home.html" class="active">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a href="plans.html">
+    <i class="fas fa-coins"></i>
+    <span>Plans</span>
+  </a>
+  <a href="dashboard.html">
+    <i class="fas fa-tachometer-alt"></i>
+    <span>Dashboard</span>
+  </a>
+  <a href="ref.html">
+    <i class="fas fa-share"></i>
+    <span>Referral</span>
+  </a>
+  <a href="deposit.html">
+    <i class="fas fa-wallet"></i>
+    <span>Deposit</span>
+  </a>
+  <a href="account.html">
+    <i class="fas fa-user"></i>
+    <span>Account</span>
+  </a>
+</div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+    import { getFirestore, doc, getDoc, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+
+    const app = initializeApp({
+      apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
+      authDomain: "cashvibes-c86f6.firebaseapp.com",
+      projectId: "cashvibes-c86f6",
+      storageBucket: "cashvibes-c86f6.firebasestorage.app",
+      messagingSenderId: "164977046373",
+      appId: "1:164977046373:web:19f8a637a46cd6e576e78c"
+    });
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const loader = document.getElementById('globalLoader');
+
+    // Hide loader
+    setTimeout(() => { loader.style.opacity = '0'; setTimeout(() => { loader.style.display = 'none'; document.body.classList.add('loaded'); }, 400); }, 1000);
+
+    const toast = (msg, type='success') => {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<strong>${msg}</strong>`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    };
+
+    window.copyAccountNumber = () => {
+      navigator.clipboard.writeText('0706396870').then(() => toast('Copied!'));
+    };
+
+    // Preview only (no upload)
+    document.getElementById('fileUpload').onclick = () => document.getElementById('proof').click();
+    document.getElementById('proof').onchange = function() {
+      const file = this.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('previewImage').src = e.target.result;
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('filePreview').style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // MAIN: Submit → Save to DB → Open WhatsApp (NO IMAGE ATTACH)
+    document.getElementById('depositForm').onsubmit = async e => {
+      e.preventDefault();
+      const amount = document.getElementById('amount').value.trim();
+      const btn = document.getElementById('submitBtn');
+
+      if (!amount || amount < 5000) return toast('Minimum deposit is ₦5,000', 'error');
+
+      if (!auth.currentUser) {
+        toast('Login required!', 'error');
+        setTimeout(() => location.href = 'login.html', 2000);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.classList.add('loading');
+      btn.querySelector('.text').textContent = 'Saving...';
+
+      try {
+        const userDoc = await getDoc(doc(db, 'users', auth.currentUser.uid));
+        const username = userDoc.data()?.username || 'User';
+
+        const depRef = await addDoc(collection(db, 'users', auth.currentUser.uid, 'deposits'), {
+          amount: Number(amount),
+          status: 'Pending',
+          timestamp: serverTimestamp(),
+          proofSent: false
+        });
+
+        const depositId = depRef.id.slice(-6).toUpperCase();
+
+        const message = `Hello Admin!%0A%0AI am *${username}*%0AJust deposited *₦${Number(amount).toLocaleString()}*%0A%0ADeposit ID: *${depositId}*%0A%0APlease confirm my deposit. Thank you!`;
+
+        toast('Saved! Opening WhatsApp...', 'success');
+
+        setTimeout(() => {
+          window.location.href = `https://wa.me/2349022653388?text=${message}`;
+        }, 1500);
+
+        e.target.reset();
+        document.getElementById('filePreview').style.display = 'none';
+
+      } catch (err) {
+        console.error(err);
+        toast('Failed! Try again', 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('loading');
+        btn.querySelector('.text').textContent = 'SEND PROOF ON WHATSAPP';
+      }
+    };
+
+    // Load history
+    
+
+    // Safety
+    setTimeout(() => { loader.style.display = 'none'; document.body.classList.add('loaded'); }, 5000);
+  </script>
+</body>
+</html>

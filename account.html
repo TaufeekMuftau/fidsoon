@@ -1,0 +1,773 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIDSON • Account</title>
+  <meta name="description" content="Manage your FIDSON account, plans, transactions, and support."/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+  <style>
+    :root {
+      --blue: #1E90FF;
+      --blue-dark: #1C6DD0;
+      --green: #00cc99;
+      --green-dark: #00b386;
+      --white: #ffffff;
+      --gray: #333333;
+      --red: #ff4d4d;
+      --gold: #FFD700;
+      --shadow: rgba(0, 0, 0, 0.15);
+      --transition: all 0.3s ease;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #e6fff9;
+      min-height: 100vh;
+      color: var(--gray);
+      padding-bottom: 80px;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 80px auto 20px;
+      padding: 0 15px;
+    }
+
+    /* HEADER */
+    header {
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      padding: 15px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+    header .inner-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--white);
+    }
+    .back-btn {
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1rem;
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* CARDS */
+    .card {
+      background: var(--white);
+      border-radius: 15px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px var(--shadow);
+    }
+    .title {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--blue-dark);
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .subtitle {
+      font-size: 1rem;
+      color: var(--gray);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    /* TABS */
+    .tabs-card .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 10px;
+    }
+    .tab {
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: #e6fff9;
+      color: var(--gray);
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .tab.active {
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      color: var(--white);
+      font-weight: 700;
+    }
+
+    /* PROFILE */
+    .profile-card .photo-container {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 4px solid var(--green);
+      position: relative;
+    }
+    .profile-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .change-photo {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 204, 153, 0.9);
+      color: var(--white);
+      padding: 8px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-align: center;
+      cursor: pointer;
+    }
+    .profile-form {
+      max-width: 500px;
+      margin: 0 auto;
+      display: grid;
+      gap: 15px;
+    }
+    .form-group label {
+      font-weight: 600;
+      color: var(--blue-dark);
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .form-group input:focus {
+      border-color: var(--green);
+      outline: none;
+      box-shadow: 0 0 5px rgba(0, 204, 153, 0.3);
+    }
+    .form-group input:disabled {
+      background: #f5f5f5;
+      color: #666;
+      border-color: #ccc;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      color: var(--white);
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 5px 15px var(--shadow); }
+    .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+    .logout-btn {
+      background: linear-gradient(90deg, var(--red), #c0392b);
+      margin-top: 10px;
+    }
+
+    /* PLANS */
+    .plans-card .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+    }
+    .plan-card {
+      padding: 15px;
+      border-radius: 10px;
+      background: #e6fff9;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .plan-card:hover { transform: translateY(-5px); box-shadow: 0 5px 15px var(--shadow); }
+    .plan-card h3 { font-size: 1.4rem; font-weight: 700; color: var(--blue-dark); margin-bottom: 10px; }
+    .plan-card p { font-size: 0.9rem; margin: 5px 0; }
+    .plan-card strong { color: var(--green); font-weight: 700; }
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: #d4edda;
+      color: #155724;
+      font-weight: 600;
+      font-size: 0.8rem;
+      margin-top: 5px;
+    }
+
+    /* TRANSACTIONS */
+    .trans-card table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    .trans-card th {
+      background: #e6fff9;
+      padding: 12px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--blue-dark);
+    }
+    .trans-card td {
+      padding: 12px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .trans-card tr:hover { background: #f0fff4; }
+    .amt.deposit { color: var(--green); font-weight: 700; }
+    .amt.withdrawal { color: var(--red); font-weight: 700; }
+    .no-data { text-align: center; padding: 20px; color: var(--gray); font-style: italic; }
+
+    /* SUPPORT */
+    .support-card .cb {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .cc {
+      padding: 15px;
+      border-radius: 10px;
+      background: #e6fff9;
+      text-align: center;
+      transition: var(--transition);
+    }
+    .cc:hover { transform: translateY(-5px); box-shadow: 0 5px 15px var(--shadow); }
+    .cc i { font-size: 2rem; color: var(--green); margin-bottom: 10px; }
+    .cc h3 { font-size: 1.2rem; font-weight: 700; color: var(--blue-dark); margin-bottom: 8px; }
+    .cc p { font-size: 0.9rem; color: var(--gray); }
+    .cbt {
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 10px;
+      background: var(--green);
+      color: var(--white);
+      font-weight: 600;
+      text-decoration: none;
+      margin-top: 10px;
+      transition: var(--transition);
+    }
+    .cbt:hover { background: var(--green-dark); transform: translateY(-3px); }
+
+    /* BOTTOM NAV */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--white);
+      padding: 15px;
+      box-shadow: 0 -2px 10px var(--shadow);
+      z-index: 1000;
+      display: flex;
+      justify-content: space-around;
+    }
+    .bottom-nav a {
+      color: var(--gray);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+    .bottom-nav a.active { color: var(--blue); font-weight: 800; }
+
+    /* LOADER */
+    .loader {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.9);
+      padding: 20px;
+      border-radius: 50%;
+      box-shadow: 0 5px 15px var(--shadow);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .loader.active { display: flex; }
+    .loader::before {
+      content: '';
+      width: 30px;
+      height: 30px;
+      border: 4px solid var(--green);
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--green);
+      color: var(--white);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 600;
+      z-index: 3000;
+      animation: slideIn 0.5s ease;
+      box-shadow: 0 5px 15px var(--shadow);
+      max-width: 300px;
+    }
+    .toast.error { background: var(--red); }
+    .toast.gold { background: linear-gradient(90deg, var(--gold), #FFA500); color: var(--gray); }
+    @keyframes slideIn {
+      from { transform: translateX(100%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    /* RESPONSIVE */
+    @media (min-width: 768px) {
+      .container { margin-top: 100px; }
+      .title { font-size: 2.5rem; }
+      .card { padding: 30px; }
+      .tabs { padding: 15px; }
+      .tab { font-size: 1rem; padding: 12px 25px; }
+    }
+    @media (max-width: 480px) {
+      .container { margin-top: 70px; }
+      .title { font-size: 1.8rem; }
+      .subtitle { font-size: 0.9rem; }
+      .card { padding: 15px; }
+      .photo-container { width: 100px; height: 100px; }
+      .plan-card h3 { font-size: 1.2rem; }
+      .trans-card th, .trans-card td { font-size: 0.85rem; padding: 10px; }
+      .cc i { font-size: 1.8rem; }
+      .cc h3 { font-size: 1.1rem; }
+    }
+  /* BOTTOM NAVIGATION - CLEAN, FIXED & MOBILE PERFECT */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 10px 8px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+  border-top: 1px solid #eee;
+  border-radius: 20px 20px 0 0;
+  backdrop-filter: blur(10px);
+}
+
+.bottom-nav a {
+  color: #666;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 10px 0;
+  flex: 1;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.bottom-nav a i {
+  font-size: 1.5rem;
+  display: block;
+  margin-bottom: 4px;
+  transition: all 0.3s ease;
+}
+
+.bottom-nav a span {
+  display: block;
+  font-size: 0.75rem;
+}
+
+/* Active & Hover State - Green Color */
+.bottom-nav a.active,
+.bottom-nav a:hover {
+  color: #00cc99;
+  background: rgba(0, 204, 153, 0.1);
+}
+
+.bottom-nav a.active i,
+.bottom-nav a:hover i {
+  transform: scale(1.15);
+  color: #00cc99;
+}
+
+/* Optional: Add a little floating effect on active */
+.bottom-nav a.active {
+  transform: translateY(-4px);
+}
+  </style>
+</head>
+<body>
+  <!-- LOADER -->
+  <div class="loader" id="loader"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="inner-container">
+      <a href="dashboard.html" class="back-btn">Back</a>
+      <div class="logo">FIDSON</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+    <!-- TABS -->
+    <div class="card tabs-card">
+      <div class="tabs">
+        <button class="tab active" onclick="show('profile')">Profile</button>
+        <button class="tab" onclick="show('plans')">Plans</button>
+        <button class="tab" onclick="show('trans')">Transactions</button>
+        <button class="tab" onclick="show('service')">Support</button>
+      </div>
+    </div>
+
+    <!-- PROFILE -->
+    <div class="card profile-card" id="profile">
+      <h1 class="title">Your Profile</h1>
+      <div class="photo-container">
+        <img id="pic" src="https://via.placeholder.com/150?text=Profile" alt="Profile Photo"/>
+        <div class="change-photo" onclick="document.getElementById('up').click()">Change Photo</div>
+        <input type="file" id="up" accept="image/*" hidden/>
+      </div>
+      <form id="form" class="profile-form">
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" required/>
+        </div>
+        <div class="form-group">
+          <label for="username">Username (Fixed)</label>
+          <input type="text" id="username" readonly disabled/>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" required/>
+        </div>
+        <div class="form-group">
+          <label for="join">Joined FIDSON</label>
+          <input type="text" id="join" readonly disabled/>
+        </div>
+        <button type="submit" class="btn">Update Profile</button>
+        <button type="button" class="btn logout-btn" onclick="confirmLogout()">Logout</button>
+      </form>
+    </div>
+
+    <!-- PLANS -->
+    <div class="card plans-card" id="plans" style="display: none;">
+      <h1 class="title">Active Plans</h1>
+      <div class="grid" id="plansList">
+        <p class="no-data">Loading your investments...</p>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS -->
+    <div class="card trans-card" id="trans" style="display: none;">
+      <h1 class="title">Transaction History</h1>
+      <table>
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="transList"></tbody>
+      </table>
+    </div>
+
+    <!-- SUPPORT -->
+    <div class="card support-card" id="service" style="display: none;">
+      <h1 class="title">Customer Support</h1>
+      <p class="subtitle">24/7 Support • Response in under 2 minutes</p>
+      <div class="cb">
+        <div class="cc">
+          <i class="fab fa-telegram"></i>
+          <h3>Telegram 1</h3>
+          <p>Customer Service</p>
+          <a href="http://t.me/Fidsonofficial" class="cbt" target="_blank">Chat Now</a>
+        </div>
+         <div class="cc">
+          <i class="fab fa-telegram"></i>
+          <h3>Telegram 2</h3>
+          <p>Customer Service</p>
+          <a href="https://t.me/Fidson_chatBot" class="cbt" target="_blank">Chat Now</a>
+        </div>
+        <div class="cc">
+  <i class="fab fa-whatsapp"></i>
+  <h3>WhatsApp</h3>
+  <p>Customer Service</p>
+  <a href="https://wa.me/2349022653388?text=Hello%20am%20from%20FIDSOON%20how%20can%20i....." 
+     class="cbt" 
+     target="_blank">Chat Now</a>
+</div>
+        <div class="cc">
+          <i class="fas fa-phone-volume"></i>
+          <h3>Call Support</h3>
+          <p>+2349118220028</p>
+          <a href="tel:+2349118220028" class="cbt">Call Now</a>
+        </div>
+        <div class="cc">
+          <i class="fas fa-envelope"></i>
+          <h3>Email Support</h3>
+          <p>support@fidson.ng</p>
+          <a href="mailto:ohbeekayedet@gmail.com" class="cbt">Send Email</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+  <a href="Home.html" class="active">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a href="plans.html">
+    <i class="fas fa-coins"></i>
+    <span>Plans</span>
+  </a>
+  <a href="dashboard.html">
+    <i class="fas fa-tachometer-alt"></i>
+    <span>Dashboard</span>
+  </a>
+    <a href="ref.html">
+    <i class="fas fa-share"></i>
+    <span>Referral</span>
+  </a>
+  <a href="deposit.html">
+    <i class="fas fa-wallet"></i>
+    <span>Deposit</span>
+  </a>
+  <a href="account.html">
+    <i class="fas fa-user"></i>
+    <span>Account</span>
+  </a>
+</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
+      authDomain: "cashvibes-c86f6.firebaseapp.com",
+      projectId: "cashvibes-c86f6",
+      storageBucket: "cashvibes-c86f6.appspot.com",
+      messagingSenderId: "164977046373",
+      appId: "1:164977046373:web:19f8a637a46cd6e576e78c",
+      measurementId: "G-3YDRXDVN9B"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    const loader = document.getElementById('loader');
+    const form = document.getElementById('form');
+    const nameInput = document.getElementById('name');
+    const usernameInput = document.getElementById('username');
+    const phoneInput = document.getElementById('phone');
+    const joinInput = document.getElementById('join');
+    const pic = document.getElementById('pic');
+    const photoInput = document.getElementById('up');
+    const plansList = document.getElementById('plansList');
+    const transList = document.getElementById('transList');
+
+    let isProcessing = false;
+
+    function toast(msg, type = "success") {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<strong>${msg}</strong>`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 6000);
+    }
+
+    window.show = (id) => {
+      document.querySelectorAll('.card[id]').forEach(s => s.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelector(`[onclick="show('${id}')"]`).classList.add('active');
+    };
+
+    window.confirmLogout = () => {
+      loader.classList.add('active');
+      signOut(auth).then(() => {
+        toast("Logged out successfully!", "gold");
+        setTimeout(() => location.href = "login.html", 2000);
+      }).catch(error => {
+        console.error("Logout error:", error);
+        toast("Logout failed. Try again.", "error");
+        loader.classList.remove('active');
+      });
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        toast("Please login to access your account!", "error");
+        setTimeout(() => location.href = "login.html", 3000);
+        return;
+      }
+
+      loader.classList.add('active');
+      try {
+        const userDoc = await getDoc(doc(db, 'users', user.uid));
+        const data = userDoc.data() || {};
+        nameInput.value = data.name || '';
+        usernameInput.value = data.username || user.email?.split('@')[0] || 'User';
+        phoneInput.value = data.phone || '';
+        joinInput.value = data.joined ? new Date(data.joined.toDate()).toLocaleDateString() : 'Today';
+        if (data.photoURL) pic.src = data.photoURL;
+
+        const plansSnap = await getDocs(collection(db, 'users', user.uid, 'activePlans'));
+        if (plansSnap.empty) {
+          plansList.innerHTML = '<p class="no-data">No active plans yet.</p>';
+        } else {
+          plansList.innerHTML = plansSnap.docs.map(doc => {
+            const p = doc.data();
+            return `
+              <div class="plan-card">
+                <h3>${p.name || 'Plan'}</h3>
+                <p><strong>Capital:</strong> ₦${Number(p.capital || 0).toLocaleString()}</p>
+                <p><strong>Daily Profit:</strong> ₦${Number(p.dailyEarning || 0).toLocaleString()}</p>
+                <p><strong>Days Left:</strong> ${p.daysLeft || 'N/A'}</p>
+                <p><strong>Status:</strong> <span class="badge">${(p.status || 'ACTIVE').toUpperCase()}</span></p>
+              </div>`;
+          }).join('');
+        }
+
+        const deps = await getDocs(query(collection(db, 'deposits'), orderBy('timestamp', 'desc')));
+        const withdraws = await getDocs(query(collection(db, 'withdrawals'), orderBy('timestamp', 'desc')));
+        let trans = [];
+        deps.forEach(d => {
+          if (d.data().userId === user.uid) trans.push({ type: 'Deposit', ...d.data() });
+        });
+        withdraws.forEach(w => {
+          if (w.data().userId === user.uid) trans.push({ type: 'Withdrawal', ...w.data() });
+        });
+        trans.sort((a, b) => (b.timestamp?.toDate() || 0) - (a.timestamp?.toDate() || 0));
+
+        if (trans.length === 0) {
+          transList.innerHTML = '<tr><td colspan="4" class="no-data">No transactions yet.</td></tr>';
+        } else {
+          transList.innerHTML = trans.map(t => `
+            <tr>
+              <td>${t.timestamp ? new Date(t.timestamp.toDate()).toLocaleString() : 'N/A'}</td>
+              <td>${t.type}</td>
+              <td class="amt ${t.type.toLowerCase()}">₦${Number(t.amount || 0).toLocaleString()}</td>
+              <td><span class="badge">${(t.status || 'pending').toUpperCase()}</span></td>
+            </tr>
+          `).join('');
+        }
+
+        toast("Account loaded successfully!", "gold");
+      } catch (error) {
+        console.error("Data load error:", error);
+        toast("Failed to load account data. Check connection.", "error");
+      } finally {
+        loader.classList.remove('active');
+      }
+    });
+
+    photoInput.addEventListener('change', async (e) => {
+      if (isProcessing) return;
+      isProcessing = true;
+      loader.classList.add('active');
+
+      const file = e.target.files[0];
+      if (!file) {
+        toast("No file selected!", "error");
+        isProcessing = false;
+        loader.classList.remove('active');
+        return;
+      }
+      if (!file.type.match("image/(jpeg|png|gif)")) {
+        toast("Only JPG, PNG, GIF allowed!", "error");
+        isProcessing = false;
+        loader.classList.remove('active');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        toast("File size must be ≤5MB!", "error");
+        isProcessing = false;
+        loader.classList.remove('active');
+        return;
+      }
+
+      try {
+        const storageRef = ref(storage, `profiles/${auth.currentUser.uid}_${Date.now()}.jpg`);
+        await uploadBytes(storageRef, file);
+        const url = await getDownloadURL(storageRef);
+        await updateDoc(doc(db, 'users', auth.currentUser.uid), { photoURL: url });
+        pic.src = url;
+        toast("Photo updated successfully!", "gold");
+      } catch (error) {
+        console.error("Photo upload error:", error);
+        toast("Failed to upload photo. Try again.", "error");
+      } finally {
+        isProcessing = false;
+        loader.classList.remove('active');
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isProcessing) return;
+      isProcessing = true;
+      loader.classList.add('active');
+
+      const name = nameInput.value.trim();
+      const phone = phoneInput.value.trim();
+
+      if (!name || !phone) {
+        toast("Please fill all fields!", "error");
+        isProcessing = false;
+        loader.classList.remove('active');
+        return;
+      }
+
+      try {
+        await updateDoc(doc(db, 'users', auth.currentUser.uid), { name, phone });
+        toast("Profile updated successfully!", "gold");
+      } catch (error) {
+        console.error("Profile update error:", error);
+        toast("Failed to update profile. Try again.", "error");
+      } finally {
+        isProcessing = false;
+        loader.classList.remove('active');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Contact FIDSON – Get in touch for support, partnerships, or inquiries about our pharmaceutical products and earning opportunities.">
+  <title>FIDSON — Contact</title>
+
+  <!-- Poppins font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet" href="contact.css">
+</head>
+<body>
+  <!-- Skip link (accessibility) -->
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="header-bar" aria-label="Site header">
+    <div class="container header-content">
+      <a href="home.html" class="logo-link" aria-label="FIDSON home">
+        <img src="/storage/emulated/0/Pictures/WhatsApp/IMG-20251005-WA0044.jpg" alt="FIDSON logo" class="header-logo">
+      </a>
+
+      <div class="header-actions">
+        <a href="home.html" class="back-link btn btn-secondary">Back to Home</a>
+        <span id="welcomeText" class="welcome-text">Welcome back</span>
+        <a href="#" id="logoutBtn" class="btn btn-logout">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO ==================== -->
+  <section class="contact-hero" aria-label="Contact hero">
+    <div class="hero-overlay"></div>
+    <div class="hero-content container">
+      <h1>Contact Us</h1>
+      <p class="tagline">We're here to help. Reach out for support, partnerships, or any inquiries.</p>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN ==================== -->
+  <main id="main" class="container main-content">
+    <!-- Contact Details -->
+    <section id="details" class="contact-section fade-section">
+      <article class="section-card">
+        <i class="fas fa-envelope section-icon" aria-hidden="true"></i>
+        <h2>Get in Touch</h2>
+        <p class="section-intro">Our team is available 24/7. Use the form below or contact us directly.</p>
+
+        <div class="contact-grid">
+          <div class="contact-item">
+            <i class="fas fa-envelope contact-icon" aria-hidden="true"></i>
+            <h3>Email</h3>
+            <p>support@fidson.com</p>
+          </div>
+
+          <div class="contact-item">
+            <i class="fas fa-phone contact-icon" aria-hidden="true"></i>
+            <h3>Phone</h3>
+            <p>+234 1 123 4567</p>
+          </div>
+
+          <div class="contact-item">
+            <i class="fas fa-map-marker-alt contact-icon" aria-hidden="true"></i>
+            <h3>Address</h3>
+            <p>272/273 Trans Amadi Industrial Layout, Port Harcourt, Nigeria</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Contact Form -->
+    <section id="form" class="contact-section fade-section">
+      <article class="section-card">
+        <i class="fas fa-paper-plane section-icon" aria-hidden="true"></i>
+        <h2>Send Us a Message</h2>
+        <p class="section-intro">Fill out the form and we'll respond within 24 hours.</p>
+
+        <form class="contact-form" novalidate>
+          <input type="text" placeholder="Full Name" required aria-label="Full Name">
+          <input type="email" placeholder="Email" required aria-label="Email">
+          <input type="tel" placeholder="Phone Number" required aria-label="Phone Number">
+          <textarea placeholder="Your Message" rows="5" required aria-label="Your Message"></textarea>
+          <button type="submit" class="btn btn-primary">Send Message</button>
+        </form>
+      </article>
+    </section>
+
+    <!-- Office Location -->
+    <section id="location" class="contact-section fade-section">
+      <article class="section-card">
+        <i class="fas fa-building section-icon" aria-hidden="true"></i>
+        <h2>Our Location</h2>
+        <p class="section-intro">Visit our headquarters or depots across Nigeria.</p>
+
+        <img src="images/map-placeholder.jpg" alt="FIDSON office location map" class="section-image">
+
+        <p><strong>Head Office:</strong> 272/273 Trans Amadi Industrial Layout, Port Harcourt, Rivers State, Nigeria.</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="footer-bar" aria-label="Site footer">
+    <div class="container footer-content">
+      <p class="copyright">© 2024 FIDSON. All rights reserved.</p>
+
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="#" class="footer-link">Privacy Policy</a>
+        <a href="#" class="footer-link">Terms of Service</a>
+      </nav>
+
+      <div class="social-icons" aria-label="Social media links">
+        <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+        <a href="#" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+        <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="contact.js" defer></script>
+</body>
+</html>

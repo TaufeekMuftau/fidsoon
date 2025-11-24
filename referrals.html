@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FIDSON • All Referrals</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <style>
+    :root { --blue:#1E90FF; --green:#00cc99; --gray:#333; --red:#ff4d4d; --white:#fff; }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Poppins',sans-serif; background:#e6fff9; padding:80px 15px 100px; }
+    header { position:fixed; top:0; left:0; right:0; background:linear-gradient(90deg,var(--blue),var(--green)); padding:15px; text-align:center; color:white; font-size:1.8rem; font-weight:800; z-index:1000; }
+    .back-btn { position:fixed; bottom:20px; right:20px; background:var(--blue); color:white; padding:15px 20px; border-radius:50%; font-size:1.5rem; box-shadow:0 5px 15px rgba(0,0,0,0.3); z-index:999; }
+    .search { width:100%; padding:15px 20px; border-radius:15px; border:2px solid #ddd; font-size:1.1rem; margin-bottom:20px; }
+    .user-card { background:white; border-radius:15px; padding:15px; margin-bottom:15px; box-shadow:0 5px 15px rgba(0,0,0,0.1); }
+    .username { font-weight:700; font-size:1.2rem; color:var(--blue); }
+    .ref-count { font-weight:700; color:var(--green); font-size:1.3rem; }
+    .ref-list { margin-top:10px; padding-left:20px; color:var(--gray); }
+    .no-ref { color:#aaa; font-style:italic; }
+  </style>
+</head>
+<body>
+
+<header>FIDSON • All Referrals</header>
+
+<div class="container">
+  <input type="text" class="search" placeholder="Search user..." oninput="search(this.value)">
+  <div id="list"></div>
+</div>
+
+<a href="admin.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
+
+<div class="toast" id="toast">Loading referrals...</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getFirestore, collection, onSnapshot, doc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const app = initializeApp({
+    apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
+    authDomain: "cashvibes-c86f6.firebaseapp.com",
+    projectId: "cashvibes-c86f6",
+    storageBucket: "cashvibes-c86f6.firebasestorage.app",
+    messagingSenderId: "164977046373",
+    appId: "1:164977046373:web:19f8a637a46cd6e576e78c"
+  });
+
+  const db = getFirestore(app);
+  const users = {};
+
+  const toast = msg => {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  };
+
+  onSnapshot(collection(db, 'users'), snap => {
+    snap.forEach(d => {
+      const data = d.data();
+      users[d.id] = { id: d.id, ...data };
+    });
+    render();
+    toast("Referrals updated live!");
+  });
+
+  function render() {
+    const list = Object.values(users).sort((a,b) => (b.referrals?.length||0) - (a.referrals?.length||0));
+    document.getElementById('list').innerHTML = list.map(u => {
+      const count = (u.referrals?.length || 0);
+      const refs = count > 0 ? u.referrals.map(id => {
+        const ref = users[id];
+        return ref ? `• ${ref.username || ref.email || id}` : `• ${id}`;
+      }).join('<br>') : '<span class="no-ref">No referrals yet</span>';
+      
+      return `
+        <div class="user-card">
+          <div class="username">${u.username || u.email || 'User'}</div>
+          <div>Phone: ${u.phone || '—'}</div>
+          <div class="ref-count">${count} referral${count!==1?'s':''}</div>
+          <div class="ref-list">${refs}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.search = q => {
+    q = q.toLowerCase();
+    document.querySelectorAll('.user-card').forEach(card => {
+      card.style.display = card.textContent.toLowerCase().includes(q) ? '' : 'none';
+    });
+  };
+</script>
+</body>
+</html>

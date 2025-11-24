@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIDSON • Admin Portal</title>
+  <meta name="description" content="Secure access to the FIDSON admin control panel."/>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+  <link rel="stylesheet" href="admin.css"/>
+</head>
+<body>
+  <!-- LOADER -->
+  <div class="loader" id="globalLoader"></div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="inner-container">
+      <div class="logo">FIDSON</div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <div class="container">
+    <div class="card">
+      <h3 class="title">Admin Portal</h3>
+      <p class="subtitle">Secure Access to Control Panel</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Admin Email</label>
+          <div class="input-icon">
+            <input type="email" id="email" value="admin@fidson.com" readonly/>
+            <i class="fas fa-envelope"></i>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="password">Master Password</label>
+          <div class="input-icon">
+            <input type="password" id="password" placeholder="Enter your secure password"/>
+            <i class="fas fa-lock"></i>
+          </div>
+        </div>
+        <button type="submit" id="loginBtn" class="btn">
+          <span id="btnText">ACCESS CONTROL PANEL</span>
+          <i class="fas fa-spinner fa-spin" id="spinner" style="display:none;"></i>
+        </button>
+      </form>
+      <div class="alert" id="alert" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    const CORRECT_PASS = "fidsoon2025";  // CHANGE THIS IF YOU WANT
+    const btn = document.getElementById("loginBtn");
+    const alertBox = document.getElementById("alert");
+    const passInput = document.getElementById("password");
+    const btnText = document.getElementById("btnText");
+    const spinner = document.getElementById("spinner");
+
+    // CLEAR ANY OLD BAD DATA
+    localStorage.removeItem("cv_admin_access");
+    sessionStorage.removeItem("cv_admin_access");
+
+    btn.onclick = () => {
+      const input = passInput.value.trim();
+
+      if (!input) {
+        showAlert("Enter your password Oga!", "error");
+        return;
+      }
+
+      // Show loading
+      btn.disabled = true;
+      btnText.style.display = "none";
+      spinner.style.display = "inline-block";
+
+      if (input === CORRECT_PASS) {
+        showAlert("Access Granted! Welcome Boss", "success");
+        
+        // STORE LOGIN FOR 24 HOURS ONLY
+        const loginData = {
+          loggedIn: true,
+          time: Date.now()
+        };
+        localStorage.setItem("cv_admin_session", JSON.stringify(loginData));
+        
+        setTimeout(() => {
+          window.location.href = "adppanelss.html";
+        }, 1800);
+
+      } else {
+        btn.disabled = false;
+        btnText.style.display = "inline";
+        spinner.style.display = "none";
+        showAlert("Wrong Password! Try again", "error");
+        passInput.value = "";
+        passInput.focus();
+      }
+    };
+
+    function showAlert(msg, type) {
+      alertBox.textContent = msg;
+      alertBox.className = "alert " + type;
+      alertBox.style.display = "block";
+      setTimeout(() => { alertBox.style.display = "none"; }, 4000);
+    }
+
+    // PREVENT HACKING
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.onkeydown = e => {
+      if (e.key === "F12" || (e.ctrlKey && e.shiftKey && e.key === "I") || (e.ctrlKey && e.key === "u")) {
+        return false;
+      }
+    };
+  </script>
+</body>
+</html>

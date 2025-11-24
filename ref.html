@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FIDSON • Referral Program</title>
+  <meta name="description" content="Earn up to 23% instantly when your network invests!"/>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"/>
+
+  <style>
+    /* SAME STYLE AS BEFORE — NO CHANGE NEEDED */
+    :root {
+      --blue: #1E90FF; --blue-dark: #1C6DD0; --green: #00cc99; --green-dark: #00b386;
+      --purple: #9b59b6; --gold: #FFD700; --white: #ffffff; --gray: #2d2d2d;
+      --shadow: rgba(0,0,0,0.12); --transition: all 0.4s ease;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,#e6f7ff 0%,#f0fff9 100%);
+      min-height:100vh; color:var(--gray); padding-bottom:100px;
+    }
+    header {
+      position:fixed; top:0; left:0; right:0; background:rgba(255,255,255,0.95);
+      backdrop-filter:blur(12px); border-bottom:1px solid rgba(0,0,0,0.08);
+      z-index:1000; padding:15px 0; box-shadow:0 10px 30px var(--shadow);
+    }
+    .header-inner {
+      max-width:1300px; margin:0 auto; padding:0 20px;
+      display:flex; justify-content:space-between; align-items:center;
+    }
+    .logo {
+      font-size:2.1rem; font-weight:900;
+      background:linear-gradient(90deg,var(--blue),var(--green));
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    }
+    .back-btn {
+      color:var(--blue-dark); text-decoration:none; font-weight:700;
+      padding:10px 20px; border-radius:50px; background:rgba(30,144,255,0.1);
+      transition:var(--transition);
+    }
+    .back-btn:hover { background:var(--blue); color:white; }
+
+    .container { max-width:1100px; margin:100px auto 40px; padding:0 20px; }
+
+    .hero-card {
+      background:linear-gradient(135deg,var(--blue),var(--green));
+      color:white; padding:50px 30px; border-radius:24px; text-align:center;
+      margin-bottom:30px; box-shadow:0 20px 50px rgba(0,204,153,0.3);
+    }
+    .hero-card h1 { font-size:3rem; font-weight:900; margin-bottom:15px; }
+    .hero-card p { font-size:1.3rem; opacity:0.95; }
+
+    .link-card {
+      background:white; padding:40px 30px; border-radius:24px; text-align:center;
+      box-shadow:0 20px 50px var(--shadow); margin-bottom:40px;
+    }
+    .pretty-link {
+      font-size:1.8rem; font-weight:800; color:var(--green-dark);
+      background:#f0fff9; padding:20px; border-radius:16px;
+      margin:20px 0; word-break:break-all; border:3px dashed var(--green);
+    }
+    .copy-btn {
+      background:linear-gradient(90deg,var(--green),var(--green-dark));
+      color:white; padding:18px 60px; border:none; border-radius:50px;
+      font-size:1.2rem; font-weight:700; cursor:pointer;
+      transition:var(--transition); box-shadow:0 10px 30px rgba(0,204,153,0.4);
+    }
+    .copy-btn:hover { transform:translateY(-5px); }
+    .copy-btn.copied { background:var(--gold); }
+
+    /* Rest of your beautiful styles unchanged */
+    .tiers-grid, .earnings-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:25px; margin:40px 0; }
+    .tier-card, .earn-card { background:white; padding:30px; border-radius:20px; text-align:center; box-shadow:0 10px 30px var(--shadow); transition:var(--transition); }
+    .tier-card:hover, .earn-card:hover { transform:translateY(-10px); }
+    .tier-card.l1 { border-top:6px solid var(--blue); }
+    .tier-card.l2 { border-top:6px solid var(--purple); }
+    .tier-card.l3 { border-top:6px solid var(--green); }
+    .tier-card big { font-size:3.2rem; font-weight:900; display:block; margin-bottom:10px; }
+
+    .ref-list-card { background:white; padding:35px; border-radius:24px; box-shadow:0 20px 50px var(--shadow); }
+    .ref-header { font-size:1.8rem; font-weight:800; color:var(--blue-dark); text-align:center; margin-bottom:30px; }
+    .ref-user { padding:18px; border-radius:16px; margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; background:#f8fff9; border-left:6px solid; }
+    .ref-user.l1 { border-left-color:var(--blue); }
+    .ref-user.l2 { border-left-color:var(--purple); }
+    .ref-user.l3 { border-left-color:var(--green); }
+
+    .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:white; padding:15px 0; box-shadow:0 -10px 30px var(--shadow); z-index:1000; display:flex; justify-content:space-around; border-top:1px solid #eee; }
+    .bottom-nav a { color:var(--gray); text-decoration:none; font-weight:600; font-size:0.9rem; }
+    .bottom-nav a.active { color:var(--green-dark); font-weight:800; }
+
+    .toast { position:fixed; top:20px; right:20px; padding:18px 28px; border-radius:16px; color:white; font-weight:700; z-index:9999; animation:slideIn 0.5s ease; box-shadow:0 10px 30px rgba(0,0,0,0.2); }
+    .toast.success { background:var(--green); }
+    .toast.gold { background:linear-gradient(90deg,var(--gold),#FFA500); color:#333; }
+    @keyframes slideIn { from{transform:translateX(100px);opacity:0;} to{transform:translateX(0);opacity:1;} }
+
+    @media (max-width:768px) {
+      .hero-card h1{font-size:2.4rem;}
+      .pretty-link{font-size:1.4rem;}
+      .tiers-grid,.earnings-grid{grid-template-columns:1fr;}
+    }
+   /* BOTTOM NAVIGATION - CLEAN, FIXED & MOBILE PERFECT */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  padding: 10px 8px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  z-index: 1000;
+  border-top: 1px solid #eee;
+  border-radius: 20px 20px 0 0;
+  backdrop-filter: blur(10px);
+}
+
+.bottom-nav a {
+  color: #666;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 10px 0;
+  flex: 1;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.bottom-nav a i {
+  font-size: 1.5rem;
+  display: block;
+  margin-bottom: 4px;
+  transition: all 0.3s ease;
+}
+
+.bottom-nav a span {
+  display: block;
+  font-size: 0.75rem;
+}
+
+/* Active & Hover State - Green Color */
+.bottom-nav a.active,
+.bottom-nav a:hover {
+  color: #00cc99;
+  background: rgba(0, 204, 153, 0.1);
+}
+
+.bottom-nav a.active i,
+.bottom-nav a:hover i {
+  transform: scale(1.15);
+  color: #00cc99;
+}
+
+/* Optional: Add a little floating effect on active */
+.bottom-nav a.active {
+  transform: translateY(-4px);
+}
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <a href="dashboard.html" class="back-btn">Back</a>
+      <div class="logo">FIDSON</div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="hero-card">
+      <h1>Earn Up to 23% Instantly</h1>
+      <p>Share your personal link and get paid when they invest!</p>
+    </div>
+
+    <div class="link-card">
+      <h2 style="color:var(--blue-dark);margin-bottom:10px;">Your Personal Link</h2>
+      <p style="color:#666;margin-bottom:20px;">Short, beautiful, and converts like crazy</p>
+      <div class="pretty-link" id="prettyLink">Loading...</div>
+      <button id="copyBtn" class="copy-btn">Copy Link</button>
+    </div>
+
+    <!-- Your bonus structure, earnings, referrals list — unchanged -->
+    <div style="display:grid;gap:40px;">
+      <div>
+        <h2 style="text-align:center;font-size:1.9rem;color:var(--blue-dark);margin-bottom:20px;">Bonus Structure</h2>
+        <div class="tiers-grid">
+          <div class="tier-card l1"><big>20%</big><div>Level 1</div></div>
+          <div class="tier-card l2"><big>2%</big><div>Level 2</div></div>
+          <div class="tier-card l3"><big>1%</big><div>Level 3</div></div>
+        </div>
+      </div>
+
+      <div>
+        <h2 style="text-align:center;font-size:1.9rem;color:var(--blue-dark);margin-bottom:20px;">Your Earnings</h2>
+        <div class="earnings-grid">
+          <div class="earn-card"><big id="l1">₦0</big><div>Level 1</div></div>
+          <div class="earn-card"><big id="l2">₦0</big><div>Level 2</div></div>
+          <div class="earn-card"><big id="l3">₦0</big><div>Level 3</div></div>
+          <div class="earn-card total-earn" style="background:linear-gradient(135deg,var(--gold),#FFA500)"><big id="total">₦0</big><div>Total Bonus</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ref-list-card">
+      <div class="ref-header">Your Network (<span id="count">0</span> Members)</div>
+      <div id="refList"><p class="no-refs">Loading referrals...</p></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+  <a href="Home.html" class="active">
+    <i class="fas fa-home"></i>
+    <span>Home</span>
+  </a>
+  <a href="plans.html">
+    <i class="fas fa-coins"></i>
+    <span>Plans</span>
+  </a>
+  <a href="dashboard.html">
+    <i class="fas fa-tachometer-alt"></i>
+    <span>Dashboard</span>
+  </a>
+    <a href="ref.html">
+    <i class="fas fa-share"></i>
+    <span>Referral</span>
+  </a>
+  <a href="deposit.html">
+    <i class="fas fa-wallet"></i>
+    <span>Deposit</span>
+  </a>
+  <a href="account.html">
+    <i class="fas fa-user"></i>
+    <span>Account</span>
+  </a>
+</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, collection, query, where, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+    const app = initializeApp({
+      apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
+      authDomain: "cashvibes-c86f6.firebaseapp.com",
+      projectId: "cashvibes-c86f6",
+      storageBucket: "cashvibes-c86f6.appspot.com",
+      messagingSenderId: "164977046373",
+      appId: "1:164977046373:web:19f8a637a46cd6e576e78c"
+    });
+
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const prettyLinkEl = document.getElementById('prettyLink');
+    const copyBtn = document.getElementById('copyBtn');
+    const l1 = document.getElementById('l1');
+    const l2 = document.getElementById('l2');
+    const l3 = document.getElementById('l3');
+    const total = document.getElementById('total');
+    const countEl = document.getElementById('count');
+    const refList = document.getElementById('refList');
+
+    let realReferralLink = "";
+
+    const toast = (msg, type = 'success') => {
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<strong>${msg}</strong>`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 4000);
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        toast("Login required!", "error");
+        setTimeout(() => location.href = "login.html", 2000);
+        return;
+      }
+
+      const userDoc = await getDoc(doc(db, "users", user.uid));
+      const data = userDoc.data();
+      const username = (data?.username || "user" + user.uid.slice(-6)).toLowerCase();
+
+      // THIS IS THE FINAL WINNER LINK
+      realReferralLink = `https://www.fidsoon.online/?ref=${username}`;
+
+      // Show the beautiful version
+      prettyLinkEl.textContent = `https://www.fidsoon.online/@${username}`;
+
+      // Load referrals (same logic)
+      const q = query(collection(db, "users"), where("referralChain", "array-contains", user.uid));
+      onSnapshot(q, (snap) => {
+        let earn1 = 0, earn2 = 0, earn3 = 0, totalEarn = 0, totalCount = 0;
+        let html = '';
+
+        snap.forEach(doc => {
+          const d = doc.data();
+          const chain = d.referralChain || [];
+          const pos = chain.indexOf(user.uid);
+          if (pos === -1) return;
+          const depth = chain.length - pos;
+          if (depth > 3) return;
+
+          totalCount++;
+          const bonus = d.totalInvested ? d.totalInvested * (depth === 1 ? 0.20 : depth === 2 ? 0.02 : 0.01) : 0;
+          totalEarn += bonus;
+          if (depth === 1) earn1 += bonus;
+          if (depth === 2) earn2 += bonus;
+          if (depth === 3) earn3 += bonus;
+
+          html += `<div class="ref-user l${depth}">
+            <div class="ref-info"><h4>@${d.username || "User"}</h4><small>Level ${depth} • ₦${(d.totalInvested||0).toLocaleString()} invested</small></div>
+            <div class="ref-bonus">+₦${bonus.toFixed(0)}</div>
+          </div>`;
+        });
+
+        l1.textContent = `₦${earn1.toFixed(0)}`;
+        l2.textContent = `₦${earn2.toFixed(0)}`;
+        l3.textContent = `₦${earn3.toFixed(0)}`;
+        total.textContent = `₦${totalEarn.toFixed(0)}`;
+        countEl.textContent = totalCount;
+        refList.innerHTML = html || '<p class="no-refs">No referrals yet — share your link!</p>';
+      });
+    });
+
+    copyBtn.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(realReferralLink);
+        copyBtn.textContent = "Copied!";
+        copyBtn.classList.add('copied');
+        toast("Beautiful link copied!", "gold");
+        setTimeout(() => {
+          copyBtn.textContent = "Copy Link";
+          copyBtn.classList.remove('copied');
+        }, 2000);
+      } catch (err) {
+        toast("Copy failed", "error");
+      }
+    };
+  </script>
+</body>
+</html>
