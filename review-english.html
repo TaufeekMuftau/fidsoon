@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>English Exam Review • Rakspark Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    body{font-family:'Poppins',sans-serif;background:#f4f7fb;margin:0;color:#102a43}
+    .wrap{max-width:1000px;margin:36px auto;padding:20px}
+    .card{background:#fff;padding:20px;border-radius:12px;box-shadow:0 12px 30px rgba(2,6,23,0.06)}
+    h1{text-align:center;margin:6px 0 12px;color:#001F3F}
+    .score{font-size:1.35rem;text-align:center;margin-bottom:12px}
+    .list{margin-top:16px}
+    .qbox{border-radius:10px;padding:12px;margin-bottom:10px;border:1px solid #eef4fb}
+    .correct{background:#e9fbf0;border-color:#b3f0c9}
+    .wrong{background:#fff6f6;border-color:#ffd0d0}
+    .qhead{display:flex;justify-content:space-between;align-items:center}
+    .ai{margin-top:8px;background:#001F3F;color:#fff;padding:10px;border-radius:8px}
+    .btn{display:inline-block;padding:10px 14px;border-radius:8px;background:#001F3F;color:#fff;text-decoration:none;margin-top:12px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>English Exam Review</h1>
+      <div class="score" id="scoreBox">Loading score...</div>
+      <div id="list" class="list"></div>
+      <div style="text-align:center">
+        <a href="dashboard.html" class="btn"><i class="fas fa-home"></i> Back to Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDTDWqG_WAXZO7O6yAxV5lOHUkHZp-wwQk",
+    authDomain: "rackspark.firebaseapp.com",
+    projectId: "rackspark",
+    storageBucket: "rackspark.firebasestorage.app",
+    messagingSenderId: "125488977166",
+    appId: "1:125488977166:web:b519b6871df21662c0f35f"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // same CORRECT answers used by exam page
+  const CORRECT = ["B","C","A","C","C","B","A","A","A","C","A","B","B","A","B","A","B","A","C","B"];
+
+  const QUESTIONS = [
+    {q:"1. The synonym of 'abundant' is", opts:["A. scarce","B. plentiful","C. rare","D. limited"], year:2019},
+    {q:"2. Choose the correct sentence", opts:["A. She don't like it.","B. She doesn't likes it.","C. She doesn't like it.","D. She don't likes it."], year:2020},
+    {q:"3. Antonym of 'diligent' is", opts:["A. lazy","B. hardworking","C. active","D. industrious"], year:2018},
+    {q:"4. Pick the correct spelling", opts:["A. accomodate","B. acommodate","C. accommodate","D. acommodate"], year:2017},
+    {q:"5. She ___ to the market yesterday.", opts:["A. goes","B. go","C. went","D. gone"], year:2021},
+    {q:"6. I am interested ___ music.", opts:["A. on","B. in","C. at","D. for"], year:2016},
+    {q:"7. The opposite of 'scarce' is", opts:["A. plentiful","B. rare","C. meagre","D. scanty"], year:2015},
+    {q:"8. Select the correct sentence", opts:["A. They have finished their work.","B. They has finished.","C. They have finish.","D. They had finish."], year:2020},
+    {q:"9. He is taller ___ his brother.", opts:["A. than","B. then","C. to","D. from"], year:2019},
+    {q:"10. She has ___ her homework.", opts:["A. do","B. doing","C. done","D. did"], year:2022},
+    {q:"11. Synonym of 'innovative' is", opts:["A. creative","B. old","C. routine","D. common"], year:2018},
+    {q:"12. Choose the right sentence", opts:["A. Me and him went","B. He and I went","C. Him and I went","D. I and him went"], year:2017},
+    {q:"13. Antonym of 'benevolent' is", opts:["A. kind","B. cruel","C. generous","D. helpful"], year:2016},
+    {q:"14. Fill: I ___ going to school now.", opts:["A. am","B. is","C. are","D. be"], year:2015},
+    {q:"15. Choose correct: He ___ already left.", opts:["A. have","B. has","C. had","D. having"], year:2019},
+    {q:"16. Synonym of 'ancient' is", opts:["A. old","B. modern","C. recent","D. new"], year:2014},
+    {q:"17. Select the correct sentence", opts:["A. Its raining.","B. It's raining.","C. Its' raining.","D. It is' raining."], year:2020},
+    {q:"18. Antonym of 'frequent' is", opts:["A. rare","B. often","C. usual","D. common"], year:2018},
+    {q:"19. Choose the correct sentence", opts:["A. He don't know.","B. He doesn't knows.","C. He doesn't know.","D. He didn't knows."], year:2019},
+    {q:"20. He arrived ___ the airport.", opts:["A. to","B. at","C. in","D. on"], year:2021}
+  ];
+
+  onAuthStateChanged(auth, async user=>{
+    if(!user) return location.href = 'login.html';
+    const examRef = doc(db, 'users', user.uid, 'exams', 'english');
+    try{
+      const snap = await getDoc(examRef);
+      if(!snap.exists()){
+        document.getElementById('scoreBox').textContent = 'No exam data found.';
+        return;
+      }
+      const data = snap.data();
+      const userAnswers = Array.isArray(data.answers) ? data.answers : [];
+      const total = CORRECT.length;
+      let correctCount = 0;
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+
+      QUESTIONS.forEach((q, idx) => {
+        const ua = userAnswers[idx] || 'Not Answered';
+        const correct = CORRECT[idx];
+        const isCorrect = ua === correct;
+        if(isCorrect) correctCount++;
+        const box = document.createElement('div');
+        box.className = 'qbox ' + (isCorrect ? 'correct' : 'wrong');
+        box.innerHTML = `
+          <div class="qhead"><div><strong>Q${idx+1}.</strong> ${q.q}</div><div class="small">Year: ${q.year}</div></div>
+          <div style="margin-top:8px"><strong>Your:</strong> ${ua} &nbsp; <strong>Answer:</strong> ${correct}</div>
+          <div style="margin-top:8px;color:#334155"><em>Options:</em> ${q.opts.join(' | ')}</div>
+          <div class="ai">${isCorrect ? 'Correct. Good job!' : 'Incorrect — review this topic.'}</div>
+        `;
+        list.appendChild(box);
+      });
+
+      const percent = Math.round((correctCount/total)*100);
+      document.getElementById('scoreBox').textContent = `Score: ${correctCount}/${total} — ${percent}%`;
+
+    } catch(err){
+      console.error(err);
+      document.getElementById('scoreBox').textContent = 'Failed to load review.';
+    }
+  });
+</script>
+</body>
+</html>

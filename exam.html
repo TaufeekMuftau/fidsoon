@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JAMB Practice Exam • Rakspark Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root{
+      --sky:#87CEEB;--navy:#001F3F;--gold:#FFD700;--green:#2ed573;--red:#ff4757;--white:#fff;--shadow:rgba(0,31,63,0.25)
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,var(--sky),#5dade2);min-height:100vh;color:#333;padding:30px 20px;display:flex;align-items:center;justify-content:center;}
+    .container{max-width:1000px;width:100%}
+    .card{background:white;border-radius:40px;padding:60px 50px;box-shadow:0 35px 100px var(--shadow);text-align:center}
+    .header h1{font-size:3.5rem;color:var(--navy);margin-bottom:15px;font-weight:800}
+    .header p{font-size:1.5rem;color:#555;margin-bottom:40px}
+    select{padding:20px;border:4px solid var(--navy);border-radius:20px;font-size:1.4rem;margin:10px;width:200px;cursor:pointer;transition:all 0.3s}
+    select:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 6px rgba(255,215,0,0.2)}
+    .start-btn{padding:18px 50px;background:var(--navy);color:white;border:none;border-radius:50px;font-size:1.4rem;font-weight:700;margin:20px;cursor:pointer;transition:all 0.4s;pointer-events:none;opacity:0.6;}
+    .start-btn.ready{pointer-events:auto;opacity:1}
+    .start-btn.ready:hover{background:#001233;transform:translateY(-5px)}
+    .question-card{background:linear-gradient(135deg,#f8fbff,#e8f4ff);padding:40px;border-radius:28px;box-shadow:0 15px 45px rgba(0,0,0,0.15);margin:30px 0;font-size:1.6rem;color:#001F3F;min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;}
+    .options{display:flex;flex-direction:column;gap:15px;margin-top:20px;width:100%;max-width:600px}
+    .option-btn{padding:12px 20px;border-radius:20px;border:2px solid var(--navy);cursor:pointer;font-size:1.3rem;font-weight:600;transition:all 0.3s;text-align:left;background:white}
+    .option-btn:hover{background:var(--sky)}
+    .option-btn.selected{background:var(--gold);color:white;border-color:var(--gold)}
+    .option-btn.correct{background:var(--green);color:white;border-color:var(--green)}
+    .option-btn.wrong{background:var(--red);color:white;border-color:var(--red)}
+    .controls{margin-top:30px;display:flex;justify-content:center;gap:20px}
+    .ctrl-btn{padding:15px 35px;background:var(--green);color:white;border:none;border-radius:50px;font-weight:700;font-size:1.2rem;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;gap:10px}
+    .ctrl-btn:hover{background:#27b85f;transform:translateY(-3px)}
+    .ctrl-btn:disabled{background:#95a5a6;cursor:not-allowed;transform:none}
+    .progress-text{margin-top:20px;font-size:1.4rem;font-weight:600;color:var(--navy)}
+    .back-link{display:block;margin-top:40px;color:var(--navy);font-size:1.5rem;text-decoration:none;font-weight:600}
+    .back-link:hover{color:var(--gold)}
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="header">
+      <h1>JAMB Practice Exam</h1>
+      <p>Select a Year and Subject to start practicing</p>
+    </div>
+
+    <div>
+      <select id="yearSelect">
+        <option value="">Select Year</option>
+        <option value="2025">2025</option>
+        <option value="2024">2024</option>
+        <option value="2023">2023</option>
+      </select>
+      <select id="subjectSelect">
+        <option value="">Select Subject</option>
+        <option value="english">Use of English</option>
+        <option value="mathematics">Mathematics</option>
+        <option value="physics">Physics</option>
+      </select>
+    </div>
+
+    <button id="startBtn" class="start-btn">Start Practice →</button>
+
+    <div class="question-card" id="questionCard" style="display:none">
+      <div id="questionText"></div>
+      <div class="options" id="optionsContainer"></div>
+    </div>
+
+    <div class="controls" style="display:none">
+      <button class="ctrl-btn" id="prevBtn" disabled><i class="fas fa-chevron-left"></i> Previous</button>
+      <button class="ctrl-btn" id="nextBtn">Next <i class="fas fa-chevron-right"></i></button>
+    </div>
+
+    <div class="progress-text" id="progressText"></div>
+
+    <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+  </div>
+</div>
+
+<script>
+  // Hardcoded JAMB questions (sample, 5 each, you can expand to 30)
+  const questionsDB = {
+    "english": [
+      {question:"Synonym of 'eloquent'?", options:["Fluent","Silent","Angry","Lazy"], answer:"Fluent"},
+      {question:"What is an oxymoron?", options:["Jumbo shrimp","Big cat","Cold sun","Fast turtle"], answer:"Jumbo shrimp"},
+      {question:"Past tense of 'teach'?", options:["Taught","Teached","Teach","Teech"], answer:"Taught"},
+      {question:"Antonym of 'benevolent'?", options:["Malevolent","Kind","Generous","Friendly"], answer:"Malevolent"},
+      {question:"Plural of 'analysis'?", options:["Analyses","Analysises","Analys","Analyz"], answer:"Analyses"}
+    ],
+    "mathematics":[
+      {question:"Formula for area of a circle?", options:["πr²","2πr","πd","r²"], answer:"πr²"},
+      {question:"Solve 15 × 12", options:["180","170","150","200"], answer:"180"},
+      {question:"x² - 5x + 6 = 0, solve for x", options:["2 or 3","1 or 6","-2 or -3","0 or 6"], answer:"2 or 3"},
+      {question:"Value of sin(90°)?", options:["1","0","-1","0.5"], answer:"1"},
+      {question:"Derivative of x²?", options:["2x","x","x²","1"], answer:"2x"}
+    ],
+    "physics":[
+      {question:"Newton's First Law?", options:["Object at rest stays at rest","Force equals mass × acceleration","Energy is conserved","Action equals reaction"], answer:"Object at rest stays at rest"},
+      {question:"Unit of force?", options:["Newton (N)","Joule (J)","Watt (W)","Pascal (Pa)"], answer:"Newton (N)"},
+      {question:"Speed of light in vacuum?", options:["3×10⁸ m/s","3×10⁶ m/s","3×10⁷ m/s","3×10⁵ m/s"], answer:"3×10⁸ m/s"},
+      {question:"Acceleration due to gravity?", options:["9.8 m/s²","10 m/s²","8 m/s²","12 m/s²"], answer:"9.8 m/s²"},
+      {question:"Unit of electric current?", options:["Ampere","Volt","Ohm","Coulomb"], answer:"Ampere"}
+    ]
+  };
+
+  const yearSelect = document.getElementById('yearSelect');
+  const subjectSelect = document.getElementById('subjectSelect');
+  const startBtn = document.getElementById('startBtn');
+  const questionCard = document.getElementById('questionCard');
+  const questionText = document.getElementById('questionText');
+  const optionsContainer = document.getElementById('optionsContainer');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressText = document.getElementById('progressText');
+  const controls = document.querySelector('.controls');
+
+  let currentQuestions = [];
+  let currentIndex = 0;
+  let userAnswers = [];
+
+  function enableStartButton(){
+    if(yearSelect.value && subjectSelect.value){
+      startBtn.classList.add('ready');
+    } else startBtn.classList.remove('ready');
+  }
+
+  yearSelect.addEventListener('change', enableStartButton);
+  subjectSelect.addEventListener('change', enableStartButton);
+
+  startBtn.addEventListener('click', ()=>{
+    if(!yearSelect.value || !subjectSelect.value) return;
+    currentQuestions = questionsDB[subjectSelect.value];
+    if(!currentQuestions || currentQuestions.length === 0){
+      Swal.fire({icon:'info',title:'No Questions',text:'No questions for this subject/year',confirmButtonColor:'#001F3F'});
+      return;
+    }
+    currentIndex = 0;
+    userAnswers = new Array(currentQuestions.length).fill(null);
+    questionCard.style.display='block';
+    controls.style.display='flex';
+    startBtn.style.display='none';
+    showQuestion();
+  });
+
+  function showQuestion(){
+    const q = currentQuestions[currentIndex];
+    questionText.textContent = q.question;
+    optionsContainer.innerHTML = "";
+    q.options.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.textContent = opt;
+      btn.className='option-btn';
+      if(userAnswers[currentIndex]===opt) btn.classList.add('selected');
+      btn.addEventListener('click', ()=>{
+        userAnswers[currentIndex]=opt;
+        Array.from(optionsContainer.children).forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+      optionsContainer.appendChild(btn);
+    });
+    progressText.textContent = `Question ${currentIndex+1} of ${currentQuestions.length}`;
+    prevBtn.disabled = currentIndex===0;
+    nextBtn.textContent = currentIndex===currentQuestions.length-1 ? "Finish" : "Next →";
+  }
+
+  nextBtn.addEventListener('click', ()=>{
+    if(userAnswers[currentIndex]===null){
+      Swal.fire({icon:'warning',title:'No Answer','text':'Please select an answer before proceeding',confirmButtonColor:'#001F3F'});
+      return;
+    }
+    if(currentIndex<currentQuestions.length-1){
+      currentIndex++;
+      showQuestion();
+    } else {
+      showResults();
+    }
+  });
+
+  prevBtn.addEventListener('click', ()=>{
+    if(currentIndex>0){
+      currentIndex--;
+      showQuestion();
+    }
+  });
+
+  function showResults(){
+    questionCard.innerHTML="<h2>Results</h2>";
+    controls.style.display='none';
+    let correctCount=0;
+    currentQuestions.forEach((q,i)=>{
+      const div=document.createElement('div');
+      div.style.margin="15px 0";
+      div.innerHTML=`<strong>Q${i+1}: ${q.question}</strong><br>
+        Your Answer: ${userAnswers[i]} <br>
+        Correct Answer: ${q.answer}`;
+      if(userAnswers[i]===q.answer) div.style.color='green';
+      else div.style.color='red';
+      questionCard.appendChild(div);
+      if(userAnswers[i]===q.answer) correctCount++;
+    });
+    const scoreDiv=document.createElement('div');
+    scoreDiv.style.marginTop="30px";
+    scoreDiv.style.fontSize="1.4rem";
+    scoreDiv.style.fontWeight="700";
+    scoreDiv.textContent=`You got ${correctCount} out of ${currentQuestions.length} correct!`;
+    questionCard.appendChild(scoreDiv);
+  }
+</script>
+</body>
+</html>

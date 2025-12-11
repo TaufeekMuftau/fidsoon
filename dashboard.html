@@ -1,501 +1,224 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FIDSON • Wealth Dashboard</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-  <style>
-    :root {
-      --blue: #1E90FF;
-      --blue-dark: #1C6DD0;
-      --green: #00cc99;
-      --green-dark: #00b386;
-      --white: #ffffff;
-      --gray: #333333;
-      --shadow: rgba(0, 0, 0, 0.15);
-    }
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    html, body {
-      font-family: 'Poppins', sans-serif;
-      background: #e6fff9;
-      color: var(--gray);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-    .container {
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 20px;
-    }
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+  <meta charset="UTF-8" />  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>  
+  <title>Dashboard • Rakspark Academy</title>  
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">  
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>  
+  <style>  
+    :root{  
+      --sky:#87CEEB;--navy:#001F3F;--gold:#FFD700;--green:#2ed573;--red:#ff4757;--white:#fff;--gray:#f8f9fa;--shadow:rgba(0,31,63,0.15)  
+    }  
+    *{margin:0;padding:0;box-sizing:border-box}  
+    body{font-family:'Poppins',sans-serif;background:var(--gray);min-height:100vh;color:#333}  
+    .container{max-width:1400px;margin:0 auto;padding:20px}  .header-card{background:var(--white);border-radius:30px;padding:40px 50px;box-shadow:0 20px 60px var(--shadow);margin-bottom:40px}  
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px}  
+header h1{font-size:3.2rem;color:var(--navy);font-weight:800}  
+.user-info{display:flex;align-items:center;gap:20px}  
+.avatar{width:80px;height:80px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:3rem;font-weight:800;display:flex;align-items:center;justify-content:center}  
+.user-details h3{font-size:1.8rem;font-weight:700;color:var(--navy)}  
+.badge{padding:8px 24px;border-radius:50px;font-weight:700;font-size:1.1rem}  
+.premium{background:var(--gold);color:var(--navy)}  
+.free{background:var(--navy);color:white}  
 
-    /* HEADER */
-    header {
-      background: var(--blue);
-      padding: 15px;
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      z-index: 1000;
-      box-shadow: 0 2px 10px var(--shadow);
-    }
-    header .container {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .logo {
-      font-size: 1.8rem;
-      font-weight: 800;
-      color: var(--white);
-    }
-    .user-info {
-      position: relative;
-      cursor: pointer;
-    }
-    .user-info i {
-      font-size: 1.8rem;
-      color: var(--white);
-    }
-    .user-dropdown {
-      display: none;
-      position: absolute;
-      top: 40px;
-      right: 0;
-      background: var(--white);
-      border-radius: 10px;
-      padding: 15px;
-      box-shadow: 0 5px 15px var(--shadow);
-      color: var(--gray);
-      font-weight: 600;
-      min-width: 200px;
-      z-index: 1000;
-    }
-    .user-info:hover .user-dropdown {
-      display: block;
-    }
-    .user-dropdown div {
-      font-size: 1rem;
-    }
-    .user-dropdown small {
-      font-size: 0.85rem;
-      color: #666;
-    }
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px;margin:40px 0}  
+.stat-card{background:var(--white);padding:30px;border-radius:24px;text-align:center;box-shadow:0 15px 40px var(--shadow)}  
+.stat-card h3{font-size:3rem;font-weight:800;color:var(--navy)}  
+.stat-card p{font-size:1.3rem;color:#555;margin-top:8px}  
 
-    /* MAIN CONTENT */
-    main {
-      padding: 80px 0 100px;
-    }
-    .welcome {
-      background: var(--white);
-      border-radius: 15px;
-      padding: 20px;
-      text-align: center;
-      margin-bottom: 20px;
-      box-shadow: 0 5px 15px var(--shadow);
-    }
-    .welcome h1 {
-      font-size: 2rem;
-      color: var(--blue-dark);
-      font-weight: 800;
-    }
+.quote{background:linear-gradient(135deg,var(--navy),#002b55);color:white;padding:50px;border-radius:30px;text-align:center;font-size:1.8rem;font-style:italic;margin:60px 0;box-shadow:0 20px 50px rgba(0,0,0,0.2)}  
 
-    /* STATS GRID */
-    .stats-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 15px;
-      margin-bottom: 20px;
-    }
-    .stat-card {
-      background: var(--white);
-      border-radius: 10px;
-      padding: 15px;
-      display: flex;
-      align-items: center;
-      gap: 15px;
-      box-shadow: 0 5px 15px var(--shadow);
-    }
-    .stat-icon {
-      width: 40px;
-      height: 40px;
-      background: #e6fff9;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.5rem;
-      color: var(--green);
-    }
-    .stat-content {
-      flex: 1;
-    }
-    .stat-value {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--blue-dark);
-    }
-    .stat-label {
-      font-size: 0.9rem;
-      color: #666;
-    }
+.subjects-section{background:var(--white);border-radius:30px;padding:50px;box-shadow:0 20px 60px var(--shadow);margin-bottom:40px}  
+.subjects-section h2{font-size:2.8rem;color:var(--navy);text-align:center;margin-bottom:50px;font-weight:800}  
+.subjects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:30px}  
+.subject{background:var(--gray);border-radius:24px;padding:35px;transition:all 0.4s;position:relative;overflow:hidden}  
+.subject:hover{transform:translateY(-10px);box-shadow:0 20px 50px var(--shadow)}  
+.subject h3{font-size:1.8rem;font-weight:700;color:var(--navy);margin-bottom:15px;text-align:center}  
+.progress{margin:25px 0;height:14px;background:#e0e0e0;border-radius:7px;overflow:hidden}  
+.progress-bar{height:100%;background:var(--green);width:0;transition:width 1.8s ease}  
+.actions{display:flex;gap:15px;margin-top:30px}  
+.btn{flex:1;padding:16px;border:none;border-radius:50px;font-weight:700;font-size:1.2rem;cursor:pointer;transition:all 0.3s;display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}  
+.exam-btn{background:var(--navy);color:white}  
+.review-btn{background:var(--gold);color:var(--navy)}  
+.btn:hover:not(.locked){transform:scale(1.05)}  
+.locked{opacity:0.5;cursor:not-allowed;pointer-events:none}  
+.lock-overlay{position:absolute;inset:0;background:rgba(255,255,255,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--red);font-size:1.6rem;font-weight:700;z-index:10;border-radius:24px;cursor:pointer}  
+.lock-overlay i{font-size:4.5rem;margin-bottom:20px}  
 
-    /* PLANS SECTION */
-    .section-title {
-      font-size: 1.8rem;
-      color: var(--blue-dark);
-      margin: 20px 0 15px;
-      font-weight: 700;
-    }
-    .plans-list {
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-    .plan-card {
-      background: var(--white);
-      border-radius: 10px;
-      padding: 15px;
-      box-shadow: 0 5px 15px var(--shadow);
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-    .plan-details {
-      flex: 1;
-    }
-    .plan-name {
-      font-size: 1.2rem;
-      font-weight: 600;
-      color: var(--blue-dark);
-    }
-    .plan-capital {
-      font-size: 1.3rem;
-      font-weight: 700;
-      color: var(--green);
-      margin: 5px 0;
-    }
-    .plan-daily {
-      font-size: 0.9rem;
-      color: #666;
-    }
-    .progress-bar {
-      width: 100px;
-      height: 6px;
-      background: #e0e0e0;
-      border-radius: 3px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      background: var(--green);
-      transition: width 1s ease;
-    }
-    .progress-text {
-      font-size: 0.85rem;
-      color: #666;
-      margin-top: 5px;
-    }
-    .no-plans {
-      text-align: center;
-      color: #666;
-      font-size: 1rem;
-      padding: 20px;
-      background: var(--white);
-      border-radius: 10px;
-      box-shadow: 0 5px 15px var(--shadow);
-    }
-    .no-plans a {
-      color: var(--blue);
-      font-weight: 600;
-      text-decoration: none;
-    }
+.upgrade-banner{background:linear-gradient(135deg,var(--gold),#ffb300);padding:60px;border-radius:30px;text-align:center;margin:60px 0;box-shadow:0 20px 60px rgba(255,215,0,0.4)}  
+.upgrade-banner h3{font-size:2.8rem;font-weight:800;color:var(--navy);margin-bottom:15px}  
+.upgrade-banner p{font-size:1.5rem;color:var(--navy);margin:20px 0}  
+.upgrade-btn{display:inline-block;padding:20px 70px;background:var(--navy);color:white;border:none;border-radius:50px;font-size:1.6rem;font-weight:700;cursor:pointer;transition:all 0.4s}  
+.upgrade-btn:hover{background:#001233;transform:scale(1.05)}  
 
-    /* ACTION BUTTONS */
-    .actions {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--white);
-      padding: 15px;
-      box-shadow: 0 -2px 10px var(--shadow);
-      z-index: 1000;
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-    }
-    .action-btn {
-      padding: 12px 25px;
-      border-radius: 25px;
-      font-size: 1rem;
-      font-weight: 600;
-      text-decoration: none;
-      color: var(--white);
-      flex: 1;
-      text-align: center;
-      transition: all 0.2s ease;
-    }
-    .deposit { background: var(--blue); }
-    .withdraw { background: var(--green); }
-    .action-btn:hover { transform: scale(1.05); }
+.quick-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:25px;margin:60px 0}  
+.link-btn{padding:30px;background:var(--gold);color:var(--navy);border-radius:24px;font-weight:700;font-size:1.4rem;text-align:center;transition:all 0.4s;display:flex;align-items:center;justify-content:center;gap:15px;text-decoration:none}  
+.link-btn:hover{transform:translateY(-10px);box-shadow:0 20px 50px rgba(255,215,0,0.4)}  
 
-    /* TOAST */
-    .toast {
-      position: fixed;
-      top: 20px;
-      right: 20px;
-      background: var(--green);
-      color: var(--white);
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-weight: 600;
-      z-index: 3000;
-      animation: slideIn 0.5s ease;
-      box-shadow: 0 5px 15px var(--shadow);
-      max-width: 300px;
-    }
-    .toast.error { background: #ff4d4d; }
-    .toast.gold { background: #FFD700; color: var(--gray); }
-    @keyframes slideIn {
-      from { transform: translateX(100%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
+.logout-btn{display:block;width:100%;max-width:400px;margin:60px auto;padding:20px;background:var(--red);color:white;border:none;border-radius:50px;font-size:1.6rem;font-weight:700;cursor:pointer;transition:all 0.4s}  
+.logout-btn:hover{background:#c0392b;transform:scale(1.05)}  
 
-    /* LOADER */
-    .loader {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background: rgba(255, 255, 255, 0.9);
-      padding: 20px;
-      border-radius: 50%;
-      box-shadow: 0 5px 15px var(--shadow);
-      z-index: 9999;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .loader::before {
-      content: '';
-      width: 30px;
-      height: 30px;
-      border: 4px solid var(--green);
-      border-top-color: transparent;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width:768px){  
+  header h1{font-size:2.8rem}  
+  .stats-grid{grid-template-columns:repeat(2,1fr)}  
+  .subjects-grid{grid-template-columns:1fr}  
+  .quick-links{grid-template-columns:1fr}  
+  .header-card,.subjects-section,.upgrade-banner{padding:40px 30px}  
+  .logout-btn{max-width:100%}  
+}  
+@media (max-width:480px){  
+  .stats-grid{grid-template-columns:1fr}  
+}
 
-    /* RESPONSIVE */
-    @media (min-width: 768px) {
-      .stats-grid { grid-template-columns: repeat(2, 1fr); }
-      .welcome h1 { font-size: 2.5rem; }
-      .stat-value { font-size: 1.8rem; }
-      .action-btn { padding: 12px 30px; }
-    }
+  </style>  
+</head>  
+<body>  
+<div class="container">  
+  <div class="header-card">  
+    <header>  
+      <h1>My Dashboard</h1>  
+      <div class="user-info">  
+        <div class="avatar" id="avatar">R</div>  
+        <div class="user-details">  
+          <h3 id="userName">Loading...</h3>  
+          <div class="badge free" id="badge">Free Account</div>  
+        </div>  
+      </div>  
+    </header>  
+  </div>    <div class="stats-grid">  
+    <div class="stat-card"><h3 id="totalScore">0</h3><p>Total Score</p></div>  
+    <div class="stat-card"><h3 id="examsTaken">0</h3><p>Exams Taken</p></div>  
+    <div class="stat-card"><h3 id="avgScore">0%</h3><p>Average Score</p></div>  
+    <div class="stat-card"><h3 id="targetScore">300+</h3><p>Target Score</p></div>  
+  </div>    <div class="quote" id="quote">Loading motivational quote...</div>    <div class="subjects-section">  
+    <h2>JAMB Subjects</h2>  
+    <div class="subjects-grid" id="subjectsGrid"></div>  
+  </div>    <div class="upgrade-banner" id="upgradeBanner">  
+    <h3>Unlock Full Access to All 22 Subjects!</h3>  
+    <p>Upgrade to Premium and get unlimited exams, AI reviews, live classes, and more.</p>  
+    <a href="upgrade.html" class="upgrade-btn">Upgrade to Premium Now</a>  
+  </div>    <div class="quick-links">  
+    <a href="past-questions.html" class="link-btn"><i class="fas fa-book-open"></i> Past Questions</a>  
+    <a href="flashcards.html" class="link-btn"><i class="fas fa-brain"></i> Flashcards</a>  
+    <a href="videos.html" class="link-btn"><i class="fas fa-video"></i> Video Lessons</a>  
+    <a href="live.html" class="link-btn"><i class="fas fa-chalkboard-teacher"></i> Live Classes</a>  
+  </div>  <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+
+</div>  <script type="module">  
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";  
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";  
+  import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";  
   
-  </style>
-</head>
-<body>
-  <!-- Loader -->
-  <div class="loader" id="loader"></div>
-
-  <!-- Header -->
-  <header>
-    <div class="container">
-      <div class="logo">FIDSON</div>
-      <div class="user-info">
-        <i class="fas fa-user-circle"></i>
-        <div class="user-dropdown">
-          <div id="userName">Loading...</div>
-          <small id="userPhone"></small>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="container">
-    <section class="welcome">
-      <h1>Welcome, <span id="welcomeName">Investor</span></h1>
-    </section>
-
-    <section class="stats-grid">
-      <article class="stat-card">
-        <div class="stat-icon"><i class="fas fa-wallet"></i></div>
-        <div class="stat-content">
-          <div class="stat-value" id="walletBalance">₦0.00</div>
-          <div class="stat-label">Available Balance</div>
-        </div>
-      </article>
-      <article class="stat-card">
-        <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
-        <div class="stat-content">
-          <div class="stat-value" id="totalEarnings">₦0.00</div>
-          <div class="stat-label">Total Earnings</div>
-        </div>
-      </article>
-      <article class="stat-card">
-        <div class="stat-icon"><i class="fas fa-coins"></i></div>
-        <div class="stat-content">
-          <div class="stat-value" id="dailyIncome">₦0.00</div>
-          <div class="stat-label">Daily Income</div>
-        </div>
-      </article>
-      <article class="stat-card">
-        <div class="stat-icon"><i class="fas fa-users"></i></div>
-        <div class="stat-content">
-          <div class="stat-value" id="refCount">0</div>
-          <div class="stat-label">Referrals</div>
-        </div>
-      </article>
-    </section>
-
-    <section>
-      <h2 class="section-title">Active Plans</h2>
-      <div id="plansGrid" class="plans-list"></div>
-      <p id="noPlans" class="no-plans" style="display:none;">
-        No active plans. <a href="plans.html">Invest now!</a>
-      </p>
-    </section>
-  </main>
-
-  <!-- Action Buttons -->
-  <div class="actions">
-    <a href="deposit.html" class="action-btn deposit">Deposit</a>
-    <a href="withdrawal.html" class="action-btn withdraw">Withdraw</a>
-  </div>
-
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
-    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
-    import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyD0Y8AaK1EE2YdQWfCwoYQnjceOXGOD9Kc",
-      authDomain: "cashvibes-c86f6.firebaseapp.com",
-      projectId: "cashvibes-c86f6",
-      storageBucket: "cashvibes-c86f6.firebasestorage.app",
-      messagingSenderId: "164977046373",
-      appId: "1:164977046373:web:19f8a637a46cd6e576e78c"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-
-    let userData = {};
-
-    const money = (n) => '₦' + Number(n || 0).toLocaleString('en-NG', { minimumFractionDigits: 2 });
-    const toMillis = (ts) => ts?.toMillis?.() ?? ts ?? Date.now();
-
-    const toast = (msg, type = 'success') => {
-      const t = document.createElement('div');
-      t.className = `toast ${type}`;
-      t.innerHTML = `<strong>${msg}</strong>`;
-      document.body.appendChild(t);
-      setTimeout(() => t.remove(), 6000);
-    };
-
-    async function loadDashboard() {
-      if (!auth.currentUser) {
-        toast('Please log in to access your dashboard.', 'error');
-        setTimeout(() => location.href = 'login.html', 3000);
-        return;
-      }
-
-      try {
-        const userSnap = await getDoc(doc(db, 'users', auth.currentUser.uid));
-        if (!userSnap.exists()) {
-          throw new Error("User data not found. Please contact support.");
-        }
-
-        userData = userSnap.data();
-        userData.wallet = userData.wallet || 0;
-        userData.totalEarned = userData.totalEarned || 0;
-        userData.referralChain = userData.referralChain || [];
-
-        const plansSnap = await getDocs(collection(db, `users/${auth.currentUser.uid}/activePlans`));
-        const activePlans = plansSnap.docs
-          .map(d => ({ docId: d.id, ...d.data() }))
-          .filter(p => p.active !== false);
-
-        // Update UI
-        document.getElementById('userName').textContent = userData.username || 'Investor';
-        document.getElementById('welcomeName').textContent = userData.username || 'Investor';
-        document.getElementById('userPhone').textContent = userData.phone || 'No phone';
-        document.getElementById('refCount').textContent = userData.referralChain.length;
-        document.getElementById('walletBalance').textContent = money(userData.wallet);
-        document.getElementById('totalEarnings').textContent = money(userData.totalEarned);
-
-        const dailyTotal = activePlans.reduce((sum, p) => sum + (p.dailyEarning || 0), 0);
-        document.getElementById('dailyIncome').textContent = money(dailyTotal);
-
-        // Render Plans
-        const grid = document.getElementById('plansGrid');
-        const noPlans = document.getElementById('noPlans');
-
-        if (activePlans.length === 0) {
-          noPlans.style.display = 'block';
-          grid.innerHTML = '';
-        } else {
-          noPlans.style.display = 'none';
-          grid.innerHTML = activePlans.map(p => {
-            const startMs = toMillis(p.startDate);
-            const lastUpdateMs = toMillis(p.lastUpdate) || startMs;
-            const daysElapsed = Math.floor((lastUpdateMs - startMs) / 86400000);
-            const daysLeft = Math.max(0, 40 - daysElapsed);
-            const progress = Math.min(100, (daysElapsed / 40) * 100);
-
-            return `
-              <div class="plan-card">
-                <div class="plan-details">
-                  <div class="plan-name">${p.name || 'Plan'}</div>
-                  <div class="plan-capital">${money(p.capital)}</div>
-                  <div class="plan-daily">${money(p.dailyEarning)} / day</div>
-                </div>
-                <div>
-                  <div class="progress-bar">
-                    <div class="progress-fill" style="width:${progress}%"></div>
-                  </div>
-                  <div class="progress-text">${daysLeft} days left</div>
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-
-        document.getElementById('loader').style.display = 'none';
-      } catch (err) {
-        console.error('Dashboard load error:', err);
-        let errorMsg = 'Failed to load dashboard. Please try again.';
-        if (err.code === 'permission-denied') {
-          errorMsg = 'Access denied. Check Firebase permissions.';
-        } else if (err.code === 'unavailable') {
-          errorMsg = 'Network error. Please check your connection.';
-        }
-        toast(errorMsg, 'error');
-        document.getElementById('loader').style.display = 'none';
-      }
-    }
-
-    onAuthStateChanged(auth, (user) => {
-      if (!user) {
-        toast('Please log in to access your dashboard.', 'error');
-        setTimeout(() => location.href = 'login.html', 3000);
-        return;
-      }
-      loadDashboard();
-      setInterval(loadDashboard, 30000);
-    });
-  </script>
-</body>
+  const firebaseConfig = {  
+    apiKey: "AIzaSyDTDWqG_WAXZO7O6yAxV5lOHUkHZp-wwQk",  
+    authDomain: "rackspark.firebaseapp.com",  
+    projectId: "rackspark",  
+    storageBucket: "rackspark.firebasestorage.app",  
+    messagingSenderId: "125488977166",  
+    appId: "1:125488977166:web:b519b6871df21662c0f35f"  
+  };  
+  
+  const app = initializeApp(firebaseConfig);  
+  const auth = getAuth(app);  
+  const db = getFirestore(app);  
+  
+  const allSubjects = [  
+    "English","Mathematics","Physics","Chemistry","Biology",  
+    "Literature in English","Government","Economics","Commerce","Accounting",  
+    "Geography","Agricultural Science","Fine Arts","Music","History",  
+    "CRS","IRK","French","Arabic","Yoruba","Igbo","Hausa"  
+  ];  
+  
+  const motivationalQuotes = [  
+    "Excellence is never an accident. It is always the result of high intention, sincere effort, and intelligent execution.",  
+    "Success is the sum of small efforts repeated day in and day out.",  
+    "The future belongs to those who believe in the beauty of their dreams.",  
+    "Your only limit is the one you set for yourself.",  
+    "Hard work beats talent when talent doesn't work hard.",  
+    "Believe you can and you're halfway there."  
+  ];  
+  
+  function showLockedModal() {  
+    Swal.fire({  
+      icon: 'warning',  
+      title: 'Premium Required',  
+      html: '<p style="font-size:1.5rem">This subject is locked for free accounts.</p><p style="color:#666">Upgrade to Premium to unlock all 22 subjects!</p>',  
+      confirmButtonText: 'Upgrade Now',  
+      cancelButtonText: 'Later',  
+      showCancelButton: true,  
+      confirmButtonColor: '#001F3F'  
+    }).then(r => r.isConfirmed && (location.href = "upgrade.html"));  
+  }  
+  
+  onAuthStateChanged(auth, async (user) => {  
+    if (!user) return location.href="login.html";  
+    const userRef = doc(db, "users", user.uid);  
+    const snap = await getDoc(userRef);  
+    if (!snap.exists()) return location.href="login.html";  
+    const data = snap.data();  
+  
+    // Fix: safely check fullName  
+    const fullName = typeof data.fullName === "string" ? data.fullName : "Student";  
+    const firstName = fullName.split(' ')[0];  
+  
+    document.getElementById('userName').textContent = firstName;  
+    document.getElementById('avatar').textContent = firstName[0].toUpperCase();  
+  
+    const badge = document.getElementById('badge');  
+    badge.textContent = data.isPremium ? "Premium Member" : "Free Account";  
+    badge.className = data.isPremium ? "badge premium" : "badge free";  
+  
+    document.getElementById('totalScore').textContent = data.totalScore || 0;  
+    document.getElementById('examsTaken').textContent = data.examsTaken || 0;  
+    document.getElementById('avgScore').textContent = (data.avgScore || 0) + "%";  
+    document.getElementById('targetScore').textContent = data.targetScore || "300+";  
+  
+    document.getElementById('upgradeBanner').style.display = data.isPremium ? "none" : "block";  
+    document.getElementById('quote').textContent = motivationalQuotes[Math.floor(Math.random()*motivationalQuotes.length)];  
+  
+    // Free user subject selection  
+    if (!data.isPremium && (!data.selectedSubjects || data.selectedSubjects.length===0)){  
+      const { value:selected } = await Swal.fire({  
+        title:'Select Your 3 Free Subjects',  
+        html:`<div style="max-height:400px;overflow-y:auto">${allSubjects.map(s=>`<label style="display:block;margin:12px 0"><input type="checkbox" value="${s}" style="margin-right:12px;transform:scale(1.4)"><span style="font-size:1.3rem">${s}</span></label>`).join('')}</div>`,  
+        confirmButtonText:'Confirm',  
+        preConfirm:()=>{const checked = document.querySelectorAll('input[type="checkbox"]:checked'); if(checked.length!==3){Swal.showValidationMessage('Select exactly 3 subjects'); return false;} return Array.from(checked).map(c=>c.value);},  
+        allowOutsideClick:false  
+      });  
+      if(selected) await updateDoc(userRef,{selectedSubjects:selected}),location.reload();  
+    }  
+  
+    // Render subjects  
+    const grid = document.getElementById('subjectsGrid');  
+    grid.innerHTML="";  
+    const selectedSubjects = data.selectedSubjects || [];  
+    const progress = data.progress || {};  
+    allSubjects.forEach(sub=>{  
+      const slug=sub.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"");  
+      const prog=progress[sub]||0;  
+      const isUnlocked=data.isPremium || selectedSubjects.includes(sub);  
+      const card=document.createElement('div'); card.className='subject';  
+      card.innerHTML=`  
+        <h3>${sub}</h3>  
+        <div class="progress"><div class="progress-bar"></div></div>  
+        <div class="actions">  
+          <a href="exam-${slug}.html" class="btn exam-btn ${!isUnlocked?'locked':''}"><i class="fas fa-pencil-alt"></i> Take Exam</a>  
+          <a href="review-${slug}.html" class="btn review-btn ${!isUnlocked?'locked':''}"><i class="fas fa-robot"></i> AI Review</a>  
+        </div>  
+        ${!isUnlocked?`<div class="lock-overlay" onclick="showLockedModal()"><i class="fas fa-lock"></i><br>Premium Only</div>`:""}  
+      `;  
+      grid.appendChild(card);  
+      setTimeout(()=>{const bar=card.querySelector('.progress-bar');if(bar)bar.style.width=prog+'%';},200);  
+    });  
+  });  
+  
+  document.getElementById('logoutBtn').addEventListener('click',()=>{  
+    Swal.fire({  
+      title:'Logout?',text:"You will be signed out",icon:'question',showCancelButton:true,  
+      confirmButtonColor:'#001F3F',cancelButtonColor:'#ff4757',confirmButtonText:'Yes, Logout'  
+    }).then(r=>r.isConfirmed && signOut(auth).then(()=>location.href="login.html"));  
+  });  
+</script>  </body>  
 </html>

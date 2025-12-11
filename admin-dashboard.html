@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard • Rakspark Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root{
+      --navy:#001F3F;--gold:#FFD700;--green:#2ed573;--red:#ff4757;--bg:#f6f9ff;--card:#ffffff
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Poppins',sans-serif;background:var(--bg);color:#123;padding:28px;min-height:100vh}
+    .container{max-width:1200px;margin:0 auto;transition:all .25s}
+    .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+    .title{font-size:1.8rem;color:var(--navy);font-weight:800}
+    .sub{color:#556}
+    .top-actions{display:flex;gap:12px;align-items:center}
+    .badge{background:var(--navy);color:white;padding:10px 14px;border-radius:10px;font-weight:700}
+    .card{background:var(--card);padding:20px;border-radius:12px;box-shadow:0 15px 40px rgba(0,31,63,0.07);margin-bottom:18px;transform:translateY(8px);animation:cardIn .45s ease forwards}
+    @keyframes cardIn {to{transform:none;opacity:1}}
+    .stats{display:flex;gap:16px;flex-wrap:wrap}
+    .stat{flex:1;min-width:160px;padding:12px;border-radius:10px;background:linear-gradient(180deg,#f8fbff,#eef6ff);text-align:center;transition:transform .18s}
+    .stat:hover{transform:translateY(-6px)}
+    .stat h3{margin-bottom:6px;color:var(--navy)}
+    .search{margin:14px 0}
+    .search input{width:100%;padding:12px;border-radius:10px;border:1.5px solid #e6eef8;font-size:1rem}
+    table{width:100%;border-collapse:collapse;margin-top:12px;font-size:0.95rem}
+    th,td{padding:12px;text-align:left;border-bottom:1px solid #eef2ff}
+    th{background:linear-gradient(90deg,var(--navy),#0f2a47);color:white;position:sticky;top:0}
+    tr:hover td{background:#fbfdff}
+    .pill{padding:6px 10px;border-radius:999px;font-weight:700;display:inline-block}
+    .premium{background:linear-gradient(90deg,#ffe9b8,#ffd36b);color:#6b4b00}
+    .free{background:#f0f6ff;color:var(--navy)}
+    .actions button{margin-right:8px;padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:700;transition:transform .12s}
+    .actions button:active{transform:translateY(1px)}
+    .btn-view{background:var(--gold);color:var(--navy)}
+    .btn-toggle{background:var(--green);color:white}
+    .btn-remove{background:var(--red);color:white}
+    .logout{background:#001f3f;color:white;padding:10px 14px;border-radius:10px;border:none;cursor:pointer}
+    .no-users{text-align:center;padding:26px;color:#666}
+    .small-note{color:#666;font-size:0.95rem;margin-top:8px}
+    .muted{color:#666;font-size:0.95rem}
+    .form-row{display:flex;gap:8px;align-items:center}
+    @media(max-width:900px){.stats{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="container" id="root">
+    <div class="header">
+      <div>
+        <div class="title">Admin Dashboard</div>
+        <div class="sub">Manage all registered users & live classes</div>
+      </div>
+      <div class="top-actions">
+        <div class="badge">Signed in as Admin</div>
+        <button id="logoutBtn" class="logout" title="Logout">Logout</button>
+      </div>
+    </div>
+
+    <!-- User Stats -->
+    <div class="card">
+      <div class="stats" role="status" aria-live="polite">
+        <div class="stat"><h3 id="totalUsers">0</h3><div>All Users</div></div>
+        <div class="stat"><h3 id="premiumCount">0</h3><div>Premium Users</div></div>
+        <div class="stat"><h3 id="freeCount">0</h3><div>Free Users</div></div>
+        <div class="stat"><h3 id="totalExams">0</h3><div>Total Exams</div></div>
+      </div>
+
+      <!-- Search -->
+      <div style="margin-top:16px" class="search">
+        <input id="searchInput" placeholder="Search by name, email, or phone..." aria-label="Search users" />
+        <div class="small-note">Tip: type a name, email or phone to filter the list.</div>
+      </div>
+
+      <!-- Users Table -->
+      <div id="tableWrap" class="card" style="padding:0;overflow:auto">
+        <table id="usersTable" aria-label="Users table">
+          <thead>
+            <tr>
+              <th style="width:26%">Name</th>
+              <th style="width:22%">Email</th>
+              <th style="width:14%">Phone</th>
+              <th style="width:12%">Status</th>
+              <th style="width:12%">Joined</th>
+              <th style="width:14%">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody">
+            <tr><td colspan="6" class="no-users">Loading users...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Live Classes Section -->
+    <div class="card">
+      <h3>Live Classes</h3>
+      <div class="search" style="margin-top:8px">
+        <input id="searchClassInput" placeholder="Search classes by title..." aria-label="Search classes" />
+      </div>
+      <table id="classesTable" aria-label="Live classes table">
+        <thead>
+          <tr>
+            <th style="width:40%">Title</th>
+            <th style="width:25%">Link</th>
+            <th style="width:15%">Premium Only</th>
+            <th style="width:20%">Actions</th>
+          </tr>
+        </thead>
+        <tbody id="classesBody">
+          <tr><td colspan="4" class="no-users">Loading classes...</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+        <button id="showAddBtn" style="padding:10px 14px;background:var(--green);color:white;border:none;border-radius:8px;cursor:pointer">Add Live Class</button>
+        <span class="muted">Tip: add YouTube / Zoom links; mark premium if necessary</span>
+      </div>
+    </div>
+
+    <!-- Add Class Card (hidden) -->
+    <div class="card" id="addClassCard" style="display:none">
+      <h3>Add Live Class</h3>
+      <div style="margin-top:8px" class="form-row">
+        <input id="classTitle" placeholder="Class Title" style="flex:1;padding:10px;border-radius:6px;border:1px solid #ccc"/>
+      </div>
+      <div style="margin-top:8px" class="form-row">
+        <input id="classLink" placeholder="Class Link (https://...)" style="flex:1;padding:10px;border-radius:6px;border:1px solid #ccc"/>
+      </div>
+      <div style="margin-top:8px;display:flex;align-items:center;gap:12px">
+        <label><input type="checkbox" id="classPremium"/> Premium Only</label>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:10px">
+        <button id="saveClassBtn" style="padding:10px 14px;background:var(--gold);color:var(--navy);border:none;border-radius:8px;cursor:pointer">Save Class</button>
+        <button id="cancelClassBtn" style="padding:10px 14px;background:#ff4757;color:white;border:none;border-radius:8px;cursor:pointer">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      getDocs,
+      doc,
+      getDoc,
+      updateDoc,
+      deleteDoc,
+      addDoc
+    } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+
+    // ---------- config ----------
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTDWqG_WAXZO7O6yAxV5lOHUkHZp-wwQk",
+      authDomain: "rackspark.firebaseapp.com",
+      projectId: "rackspark",
+      storageBucket: "rackspark.appspot.com",
+      messagingSenderId: "125488977166",
+      appId: "1:125488977166:web:b519b6871df21662c0f35f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ---------- admin email (change if needed) ----------
+    const ADMIN_EMAIL = "taufeekmuftau2@gmail.com";
+
+    // ---------- DOM ----------
+    const usersBody = document.getElementById('usersBody');
+    const searchInput = document.getElementById('searchInput');
+    const totalUsersEl = document.getElementById('totalUsers');
+    const premiumCountEl = document.getElementById('premiumCount');
+    const freeCountEl = document.getElementById('freeCount');
+    const classesBody = document.getElementById('classesBody');
+    const searchClassInput = document.getElementById('searchClassInput');
+
+    const addClassCard = document.getElementById('addClassCard');
+    const classTitleInput = document.getElementById('classTitle');
+    const classLinkInput = document.getElementById('classLink');
+    const classPremiumInput = document.getElementById('classPremium');
+    const saveClassBtn = document.getElementById('saveClassBtn');
+    const cancelClassBtn = document.getElementById('cancelClassBtn');
+    const showAddBtn = document.getElementById('showAddBtn');
+
+    let latestUsers = [];
+    let latestClasses = [];
+
+    // small toast helper
+    function toast(msg, icon = 'success', timer = 2000) {
+      Swal.fire({ toast: true, position: 'top-end', icon, title: msg, showConfirmButton: false, timer });
+    }
+
+    // protect route
+    onAuthStateChanged(auth, async (user) => {
+      if (!user || !user.email || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+        await Swal.fire({ icon: 'info', title: 'Redirecting', text: 'Please sign in as admin.' });
+        location.href = "admin-login.html";
+        return;
+      }
+      // load data
+      await loadUsers();
+      await loadLiveClasses();
+    });
+
+    // ---------- USERS ----------
+    async function loadUsers() {
+      usersBody.innerHTML = `<tr><td colspan="6" class="no-users">Loading users...</td></tr>`;
+      try {
+        const snapshot = await getDocs(collection(db, "users"));
+        const users = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        latestUsers = users;
+        updateStats(users);
+        renderUsers(users);
+      } catch (err) {
+        console.error("Load users error:", err);
+        usersBody.innerHTML = `<tr><td colspan="6" class="no-users">Failed to load users.</td></tr>`;
+        Swal.fire({ icon: 'error', title: 'Failed to load users', text: err.message || String(err) });
+      }
+    }
+
+    function updateStats(users) {
+      totalUsersEl.textContent = users.length;
+      premiumCountEl.textContent = users.filter(u => u.isPremium).length;
+      freeCountEl.textContent = users.filter(u => !u.isPremium).length;
+      const exams = users.reduce((s,u) => s + (Number(u.examsTaken) || 0), 0);
+      document.getElementById('totalExams').textContent = exams;
+    }
+
+    function formatJoined(joined) {
+      if (!joined) return 'N/A';
+      try {
+        const d = new Date(joined);
+        return isNaN(d) ? joined : d.toLocaleDateString() + ' ' + d.toLocaleTimeString();
+      } catch { return joined; }
+    }
+
+    function renderUsers(users) {
+      if (!users || users.length === 0) {
+        usersBody.innerHTML = `<tr><td colspan="6" class="no-users">No users found.</td></tr>`;
+        return;
+      }
+      usersBody.innerHTML = users.map(u => {
+        const joined = formatJoined(u.joinedAt);
+        const statusClass = u.isPremium ? 'premium' : 'free';
+        const statusText = u.isPremium ? 'Premium' : 'Free';
+        const safeName = (u.fullName || 'N/A').replaceAll("'", "\\'");
+        return `
+          <tr>
+            <td>${u.fullName || 'N/A'}</td>
+            <td>${u.email || 'N/A'}</td>
+            <td>${u.phone || 'N/A'}</td>
+            <td><span class="pill ${statusClass}">${statusText}</span></td>
+            <td>${joined}</td>
+            <td class="actions">
+              <button class="btn-view" onclick="viewUser('${u.id}')">View</button>
+              <button class="btn-toggle" onclick="togglePremium('${u.id}', ${u.isPremium ? 'true' : 'false'}, '${safeName}')">
+                ${u.isPremium ? 'Remove Premium' : 'Make Premium'}
+              </button>
+              <button class="btn-remove" onclick="confirmDelete('${u.id}', '${safeName}')">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    searchInput.addEventListener('input', () => {
+      const term = searchInput.value.trim().toLowerCase();
+      const filtered = latestUsers.filter(u =>
+        (u.fullName || '').toLowerCase().includes(term) ||
+        (u.email || '').toLowerCase().includes(term) ||
+        (u.phone || '').toLowerCase().includes(term)
+      );
+      renderUsers(filtered);
+    });
+
+    window.viewUser = async (uid) => {
+      try {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (!snap.exists()) { toast('User not found','error'); return; }
+        const d = snap.data();
+        Swal.fire({
+          title: d.fullName || 'User Profile',
+          html: `
+            <div style="text-align:left">
+              <p><strong>Name:</strong> ${d.fullName || 'N/A'}</p>
+              <p><strong>Email:</strong> ${d.email || 'N/A'}</p>
+              <p><strong>Phone:</strong> ${d.phone || 'N/A'}</p>
+              <p><strong>Status:</strong> ${d.isPremium ? 'Premium' : 'Free'}</p>
+              <p><strong>Joined:</strong> ${formatJoined(d.joinedAt)}</p>
+              <p><strong>Total Score:</strong> ${d.totalScore ?? 0}</p>
+              <p><strong>Exams Taken:</strong> ${d.examsTaken ?? 0}</p>
+            </div>
+          `,
+          width: 640,
+          icon: 'info'
+        });
+      } catch (err) {
+        console.error(err);
+        Swal.fire({ icon: 'error', title: 'Failed', text: err.message || 'Could not fetch user' });
+      }
+    };
+
+    window.togglePremium = async (uid, currentState, displayName) => {
+      const { isConfirmed } = await Swal.fire({
+        title: `${currentState ? 'Remove' : 'Make'} Premium?`,
+        text: `Change status for ${displayName}?`,
+        icon: currentState ? 'warning' : 'question',
+        showCancelButton: true,
+        confirmButtonText: currentState ? 'Remove' : 'Make'
+      });
+      if (!isConfirmed) return;
+      try {
+        await updateDoc(doc(db, "users", uid), { isPremium: !currentState });
+        toast(currentState ? 'Premium removed' : 'User upgraded to Premium');
+        await loadUsers();
+      } catch (err) {
+        console.error(err);
+        Swal.fire({ icon: 'error', title: 'Failed to update user', text: err.message || 'Check Firestore rules' });
+      }
+    };
+
+    window.confirmDelete = async (uid, displayName) => {
+      const { isConfirmed } = await Swal.fire({
+        title: `Delete ${displayName}?`,
+        text: 'This action cannot be undone.',
+        icon: 'error',
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+        confirmButtonColor:'#d33'
+      });
+      if (!isConfirmed) return;
+      try {
+        await deleteDoc(doc(db, "users", uid));
+        toast('User deleted', 'success');
+        await loadUsers();
+      } catch (err) {
+        console.error(err);
+        Swal.fire({ icon: 'error', title: 'Delete failed', text: err.message || String(err) });
+      }
+    };
+
+    // ---------- LIVE CLASSES ----------
+    async function loadLiveClasses() {
+      classesBody.innerHTML = `<tr><td colspan="4" class="no-users">Loading classes...</td></tr>`;
+      try {
+        const snapshot = await getDocs(collection(db, "liveClasses"));
+        const classes = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        latestClasses = classes;
+        if (classes.length === 0) {
+          classesBody.innerHTML = `<tr><td colspan="4" class="no-users">No live classes yet</td></tr>`;
+          return;
+        }
+        classesBody.innerHTML = classes.map(c => `
+          <tr>
+            <td>${escapeHtml(c.title)}</td>
+            <td><a href="${escapeHtml(c.link)}" target="_blank" rel="noopener">${escapeHtml(c.link)}</a></td>
+            <td>${c.premiumOnly ? 'Yes' : 'No'}</td>
+            <td>
+              <button onclick="deleteLiveClass('${c.id}','${escapeForAttr(c.title)}')" style="padding:6px 10px;background:#ff4757;color:white;border:none;border-radius:6px;">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+      } catch (err) {
+        console.error('Load live classes error:', err);
+        classesBody.innerHTML = `<tr><td colspan="4" class="no-users" style="color:red;">Failed to load classes</td></tr>`;
+      }
+    }
+
+    // helpers to avoid simple injection issues when inserting into HTML templates
+    function escapeHtml(str = '') {
+      return String(str)
+        .replaceAll('&','&amp;')
+        .replaceAll('<','&lt;')
+        .replaceAll('>','&gt;')
+        .replaceAll('"','&quot;')
+        .replaceAll("'", '&#39;');
+    }
+    function escapeForAttr(str = '') {
+      return escapeHtml(str).replaceAll('"','&quot;').replaceAll("'", "\\'");
+    }
+
+    // show/hide add class UI
+    showAddBtn.addEventListener('click', () => { addClassCard.style.display = 'block'; classTitleInput.focus(); });
+    cancelClassBtn.addEventListener('click', () => {
+      addClassCard.style.display = 'none';
+      classTitleInput.value = ''; classLinkInput.value = ''; classPremiumInput.checked = false;
+    });
+
+    // Save class
+    saveClassBtn.addEventListener('click', async () => {
+      const title = classTitleInput.value.trim();
+      const link = classLinkInput.value.trim();
+      const premiumOnly = !!classPremiumInput.checked;
+
+      if (!title || !link) {
+        Swal.fire({ icon: 'warning', title: 'Missing Input', text: 'Enter class title and link' });
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "liveClasses"), { title, link, premiumOnly, createdAt: Date.now() });
+        Swal.fire({ icon: 'success', title: 'Class added' });
+        classTitleInput.value = ''; classLinkInput.value = ''; classPremiumInput.checked = false;
+        addClassCard.style.display = 'none';
+        await loadLiveClasses();
+      } catch (err) {
+        console.error('Add class error:', err);
+        Swal.fire({ icon: 'error', title: 'Failed to add class', text: err.message || 'Check Firestore rules' });
+      }
+    });
+
+    // delete class
+    window.deleteLiveClass = async (id, title) => {
+      const { isConfirmed } = await Swal.fire({
+        title: `Delete "${title}"?`,
+        text: 'This action cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Delete',
+        confirmButtonColor: '#d33'
+      });
+      if (!isConfirmed) return;
+      try {
+        await deleteDoc(doc(db, "liveClasses", id));
+        Swal.fire({ icon: 'success', title: 'Class deleted' });
+        await loadLiveClasses();
+      } catch (err) {
+        console.error(err);
+        Swal.fire({ icon: 'error', title: 'Delete failed', text: err.message || String(err) });
+      }
+    };
+
+    // search/filter classes client-side
+    searchClassInput.addEventListener('input', () => {
+      const term = searchClassInput.value.trim().toLowerCase();
+      if (!latestClasses || latestClasses.length === 0) {
+        classesBody.innerHTML = `<tr><td colspan="4" class="no-users">No live classes yet</td></tr>`;
+        return;
+      }
+      const filtered = latestClasses.filter(c => (c.title || '').toLowerCase().includes(term));
+      if (filtered.length === 0) {
+        classesBody.innerHTML = `<tr><td colspan="4" class="no-users">No classes match "${term}"</td></tr>`;
+        return;
+      }
+      classesBody.innerHTML = filtered.map(c => `
+        <tr>
+          <td>${escapeHtml(c.title)}</td>
+          <td><a href="${escapeHtml(c.link)}" target="_blank" rel="noopener">${escapeHtml(c.link)}</a></td>
+          <td>${c.premiumOnly ? 'Yes' : 'No'}</td>
+          <td>
+            <button onclick="deleteLiveClass('${c.id}','${escapeForAttr(c.title)}')" style="padding:6px 10px;background:#ff4757;color:white;border:none;border-radius:6px;">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    });
+
+    // logout
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      const { isConfirmed } = await Swal.fire({
+        title: 'Logout?',
+        text: 'You will be signed out',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'Logout'
+      });
+      if (!isConfirmed) return;
+      try {
+        await signOut(auth);
+        toast('Logged out', 'success');
+        setTimeout(() => location.href = 'admin-login.html', 800);
+      } catch (err) {
+        console.error(err);
+        Swal.fire({ icon: 'error', title: 'Logout failed', text: err.message || 'Try again' });
+      }
+    });
+  </script>
+</body>
+</html>

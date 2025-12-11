@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>English Exam • Rakspark Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root{--navy:#001F3F;--gold:#FFD700;--green:#2ed573;--muted:#9aa7b2;--bg:#f4f7fb}
+    *{box-sizing:border-box}body{font-family:'Poppins',sans-serif;background:var(--bg);margin:0;color:#102a43}
+    .wrap{max-width:1100px;margin:28px auto;padding:20px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+    .title{font-weight:700;color:var(--navy);font-size:1.4rem}
+    .timer{font-weight:700;color:#fff;background:var(--navy);padding:10px 12px;border-radius:10px}
+    .card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 12px 30px rgba(2,6,23,0.06)}
+    .progress-wrap{margin:18px 0}
+    .progress-info{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600;color:var(--muted)}
+    .bar{height:12px;background:#e6eef8;border-radius:12px;overflow:hidden}
+    .bar > .fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ffd36b);transition:width .45s ease}
+    .exam-area{display:flex;gap:20px}
+    .questions-list{width:220px;background:#f8fbff;border-radius:10px;padding:12px;max-height:600px;overflow:auto}
+    .qnav{display:flex;flex-wrap:wrap;gap:8px}
+    .qbtn{width:44px;height:44px;border-radius:8px;border:none;background:#fff;box-shadow:0 6px 18px rgba(2,6,23,0.04);cursor:pointer;font-weight:600}
+    .qbtn.answered{background:linear-gradient(90deg,var(--green),#00b894);color:#fff}
+    .qbtn.current{outline:3px solid rgba(0,31,63,0.08)}
+    .question-panel{flex:1;padding:18px}
+    .question-card{animation:fadeIn .3s ease;border-radius:10px;padding:18px;background:linear-gradient(180deg,#fff,#fbfdff);box-shadow:0 12px 30px rgba(2,6,23,0.03)}
+    .q-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .q-text{font-size:1.05rem;margin-bottom:12px}
+    .options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .opt{padding:12px;border-radius:10px;border:1px solid #e6eef8;background:#fff;cursor:pointer;transition:all .18s;user-select:none}
+    .opt:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(2,6,23,0.06)}
+    .opt.selected{background:linear-gradient(90deg,var(--navy),#0f3a5a);color:#fff;border-color:transparent}
+    .controls{display:flex;justify-content:space-between;gap:12px;margin-top:18px}
+    .btn{padding:12px 18px;border-radius:10px;border:none;font-weight:700;cursor:pointer}
+    .btn.primary{background:var(--navy);color:#fff}
+    .btn.ghost{background:#fff;border:1px solid #e6eef8}
+    .btn.warn{background:var(--gold);color:var(--navy)}
+    .meta{color:var(--muted);font-size:0.95rem;margin-top:10px}
+    .small{font-size:0.9rem;color:var(--muted)}
+    .countdownBar{height:8px;background:#f1f5f9;border-radius:6px;margin-top:10px;overflow:hidden}
+    .countdownBar > .tick{height:100%;width:0;background:linear-gradient(90deg,var(--navy),#123);transition:width 1s linear}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    @media(max-width:900px){.exam-area{flex-direction:column}.questions-list{width:100%;display:flex;overflow:auto;padding:8px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">English — JAMB-style CBT (20 questions)</div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="small">Progress: <span id="progressText">0/20</span></div>
+        <div class="timer" id="timer">60:00</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="progress-wrap">
+        <div class="progress-info"><div id="qInfo">Question 1 of 20</div><div class="small">Time left: <strong id="timeLeft">60:00</strong></div></div>
+        <div class="bar"><div class="fill" id="progressFill"></div></div>
+      </div>
+
+      <div class="exam-area">
+        <aside class="questions-list card" aria-label="Question navigation">
+          <div style="font-weight:700;margin-bottom:8px">Questions</div>
+          <div class="qnav" id="qNav"></div>
+          <div style="margin-top:14px" class="small">Answered buttons are green. Click any number to jump to question.</div>
+        </aside>
+
+        <main class="question-panel">
+          <div class="question-card" id="questionCard">
+            <div class="q-head">
+              <div style="font-weight:800" id="qTitle">Q1</div>
+              <div class="small">Exam Year: <span id="examYear">2023</span></div>
+            </div>
+
+            <div class="q-text" id="qText">Loading question...</div>
+
+            <div class="options" id="optionsWrap"></div>
+
+            <div class="controls">
+              <button class="btn ghost" id="backBtn"><i class="fas fa-arrow-left"></i> Back</button>
+              <div style="display:flex;gap:8px">
+                <button class="btn warn" id="submitBtn"><i class="fas fa-check"></i> Submit</button>
+                <button class="btn primary" id="nextBtn">Next <i class="fas fa-arrow-right"></i></button>
+              </div>
+            </div>
+
+            <div class="meta" id="metaInfo">Select an option to auto-save. You can navigate freely.</div>
+            <div class="countdownBar"><div class="tick" id="tick"></div></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDTDWqG_WAXZO7O6yAxV5lOHUkHZp-wwQk",
+    authDomain: "rackspark.firebaseapp.com",
+    projectId: "rackspark",
+    storageBucket: "rackspark.firebasestorage.app",
+    messagingSenderId: "125488977166",
+    appId: "1:125488977166:web:b519b6871df21662c0f35f"
+  };
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  // 20 example JAMB-style questions (A/B/C/D). Replace or expand as needed.
+  const QUESTIONS = [
+    {q:"1. The synonym of 'abundant' is", opts:["A. scarce","B. plentiful","C. rare","D. limited"], year:2019},
+    {q:"2. Choose the correct sentence", opts:["A. She don't like it.","B. She doesn't likes it.","C. She doesn't like it.","D. She don't likes it."], year:2020},
+    {q:"3. Antonym of 'diligent' is", opts:["A. lazy","B. hardworking","C. active","D. industrious"], year:2018},
+    {q:"4. Pick the correct spelling", opts:["A. accomodate","B. acommodate","C. accommodate","D. acommodate"], year:2017},
+    {q:"5. She ___ to the market yesterday.", opts:["A. goes","B. go","C. went","D. gone"], year:2021},
+    {q:"6. I am interested ___ music.", opts:["A. on","B. in","C. at","D. for"], year:2016},
+    {q:"7. The opposite of 'scarce' is", opts:["A. plentiful","B. rare","C. meagre","D. scanty"], year:2015},
+    {q:"8. Select the correct sentence", opts:["A. They have finished their work.","B. They has finished.","C. They have finish.","D. They had finish."], year:2020},
+    {q:"9. He is taller ___ his brother.", opts:["A. than","B. then","C. to","D. from"], year:2019},
+    {q:"10. She has ___ her homework.", opts:["A. do","B. doing","C. done","D. did"], year:2022},
+    {q:"11. Synonym of 'innovative' is", opts:["A. creative","B. old","C. routine","D. common"], year:2018},
+    {q:"12. Choose the right sentence", opts:["A. Me and him went","B. He and I went","C. Him and I went","D. I and him went"], year:2017},
+    {q:"13. Antonym of 'benevolent' is", opts:["A. kind","B. cruel","C. generous","D. helpful"], year:2016},
+    {q:"14. Fill: I ___ going to school now.", opts:["A. am","B. is","C. are","D. be"], year:2015},
+    {q:"15. Choose correct: He ___ already left.", opts:["A. have","B. has","C. had","D. having"], year:2019},
+    {q:"16. Synonym of 'ancient' is", opts:["A. old","B. modern","C. recent","D. new"], year:2014},
+    {q:"17. Select the correct sentence", opts:["A. Its raining.","B. It's raining.","C. Its' raining.","D. It is' raining."], year:2020},
+    {q:"18. Antonym of 'frequent' is", opts:["A. rare","B. often","C. usual","D. common"], year:2018},
+    {q:"19. Choose the correct sentence", opts:["A. He don't know.","B. He doesn't knows.","C. He doesn't know.","D. He didn't knows."], year:2019},
+    {q:"20. He arrived ___ the airport.", opts:["A. to","B. at","C. in","D. on"], year:2021}
+  ];
+
+  // correct answers (A/B/C/D) array - mirrors QUESTIONS order
+  const CORRECT = ["B","C","A","C","C","B","A","A","A","C","A","B","B","A","B","A","B","A","C","B"];
+
+  // state
+  let current = 0;
+  const total = QUESTIONS.length;
+  let answers = Array(total).fill(null);
+  let uid = null;
+  const EXAM_DOC = 'english'; // doc id under users/{uid}/exams/{EXAM_DOC}
+  const TOTAL_TIME = 60 * 60; // seconds (60 minutes)
+
+  // UI refs
+  const qNav = document.getElementById('qNav');
+  const qText = document.getElementById('qText');
+  const optionsWrap = document.getElementById('optionsWrap');
+  const qTitle = document.getElementById('qTitle');
+  const progressFill = document.getElementById('progressFill');
+  const progressText = document.getElementById('progressText');
+  const qInfo = document.getElementById('qInfo');
+  const nextBtn = document.getElementById('nextBtn');
+  const backBtn = document.getElementById('backBtn');
+  const submitBtn = document.getElementById('submitBtn');
+  const examYear = document.getElementById('examYear');
+  const timeLeftEl = document.getElementById('timeLeft');
+  const tick = document.getElementById('tick');
+
+  // render question nav
+  function buildNav(){
+    qNav.innerHTML = '';
+    for(let i=0;i<total;i++){
+      const btn = document.createElement('button');
+      btn.className = 'qbtn' + (answers[i] ? ' answered' : '') + (i===current ? ' current' : '');
+      btn.textContent = i+1;
+      btn.addEventListener('click',()=>goTo(i));
+      qNav.appendChild(btn);
+    }
+  }
+
+  // render current question
+  function render(){
+    const q = QUESTIONS[current];
+    qTitle.textContent = `Q${current+1}`;
+    qText.textContent = q.q;
+    examYear.textContent = q.year || '2023';
+    qInfo.textContent = `Question ${current+1} of ${total}`;
+    progressText.textContent = `${answers.filter(a=>a).length}/${total}`;
+    progressFill.style.width = `${Math.round((answers.filter(a=>a).length/total)*100)}%`;
+
+    // options
+    optionsWrap.innerHTML = '';
+    const letters = ['A','B','C','D'];
+    q.opts.forEach((opt, idx) => {
+      const letter = letters[idx];
+      const div = document.createElement('div');
+      div.className = 'opt' + (answers[current]===letter ? ' selected' : '');
+      div.setAttribute('role','button');
+      div.innerHTML = `<strong>${letter}.</strong> <span style="margin-left:8px">${opt.replace(/^[A-D]\.\s*/,'')}</span>`;
+      div.addEventListener('click', ()=> selectOption(letter, div));
+      optionsWrap.appendChild(div);
+    });
+
+    // nav buttons
+    backBtn.disabled = (current===0);
+    nextBtn.disabled = (current===total-1);
+
+    // ensure nav highlight
+    Array.from(qNav.children).forEach((b, i) => {
+      b.classList.toggle('answered', !!answers[i]);
+      b.classList.toggle('current', i===current);
+    });
+  }
+
+  // select option -> auto-save
+  async function selectOption(letter, el){
+    // visual
+    answers[current] = letter;
+    Array.from(optionsWrap.children).forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    buildNav();
+    render();
+
+    if(!uid) return; // not signed in yet
+
+    try {
+      // save to Firestore: write entire answers array
+      const examRef = doc(db, 'users', uid, 'exams', EXAM_DOC);
+      // setDoc with merge true
+      await setDoc(examRef, { answers, lastSaved: Date.now(), submitted: false }, { merge: true });
+      // small feedback (no UI toast to keep exam focused)
+    } catch (err) {
+      console.error('Auto-save failed', err);
+      // optionally show a non-blocking notice
+    }
+  }
+
+  function goTo(i){
+    current = i;
+    render();
+  }
+
+  // navigation handlers
+  nextBtn.addEventListener('click', ()=> {
+    if(current < total-1){ current++; render(); }
+  });
+  backBtn.addEventListener('click', ()=> {
+    if(current > 0){ current--; render(); }
+  });
+
+  submitBtn.addEventListener('click', async () => {
+  const confirm = await Swal.fire({
+    title:'Submit Exam?',
+    text:'Once submitted you cannot change answers. Are you sure you want to submit?',
+    icon:'warning',
+    showCancelButton:true,
+    confirmButtonText:'Yes, Submit',
+    confirmButtonColor:'#001F3F'
+  });
+  if(!confirm.isConfirmed) return;
+
+  const user = auth.currentUser;
+  if(!user){ 
+    Swal.fire({icon:'error',title:'Not signed in'}); 
+    return; 
+  }
+  const uid = user.uid;
+
+  // Save current selection before submit
+  answers[currentQuestionIndex] = document.querySelector('input[name="option"]:checked')?.value || null;
+
+  try {
+    const examRef = doc(db, 'users', uid, 'exams', EXAM_DOC);
+    const submittedAt = Date.now();
+    const score = answers.reduce((s,a,i)=>(a && a===CORRECT[i])? s+1 : s, 0);
+
+    await setDoc(examRef, { answers, submitted:true, submittedAt, score, total: total }, { merge: true });
+
+    Swal.fire({
+      icon:'success',
+      title:'Exam Submitted!',
+      text:`Your score: ${score}/${total}`,
+      confirmButtonText:'View Review'
+    }).then(() => location.href = 'review-english.html');
+
+  } catch(err) {
+    console.error('Submit failed', err);
+    Swal.fire({icon:'error',title:'Submit failed',text:err.message || 'Check Firestore rules'});
+  }
+});
+
+  // Timer logic
+  let timeLeft = TOTAL_TIME;
+  let timerInterval = null;
+  function startTimer(){
+    updateTimerUI();
+    timerInterval = setInterval(()=> {
+      timeLeft--;
+      if(timeLeft <= 0){
+        clearInterval(timerInterval);
+        // auto-submit when time runs out
+        autoSubmit();
+      }
+      updateTimerUI();
+    }, 1000);
+  }
+
+  function updateTimerUI(){
+    const mm = String(Math.floor(timeLeft/60)).padStart(2,'0');
+    const ss = String(timeLeft%60).padStart(2,'0');
+    timeLeftEl.textContent = `${mm}:${ss}`;
+    document.getElementById('timer').textContent = `${mm}:${ss}`;
+    // tick width based on time
+    tick.style.width = `${Math.max(0, (timeLeft/TOTAL_TIME)*100)}%`;
+  }
+
+  async function autoSubmit(){
+    Swal.fire({icon:'info',title:'Time Up',text:'Time is up — your answers will be submitted automatically.'});
+    if(!uid) return location.href='login.html';
+    try {
+      const examRef = doc(db, 'users', uid, 'exams', EXAM_DOC);
+      const submittedAt = Date.now();
+      const score = answers.reduce((s,a,i)=>(a && a===CORRECT[i])? s+1 : s, 0);
+      await setDoc(examRef, { answers, submitted:true, submittedAt, score, total: total }, { merge: true });
+      location.href = 'review-english.html';
+    } catch(err){
+      console.error('Auto-submit failed', err);
+      Swal.fire({icon:'error',title:'Auto-submit failed',text:err.message || 'Try again'});
+    }
+  }
+
+  // Auth & load existing answers if any
+  onAuthStateChanged(auth, async user=>{
+    if(!user) return location.href='login.html';
+    uid = user.uid;
+    const examRef = doc(db, 'users', uid, 'exams', EXAM_DOC);
+    try {
+      const snap = await getDoc(examRef);
+      if(snap.exists()){
+        const data = snap.data();
+        if(Array.isArray(data.answers)){
+          answers = data.answers.concat(Array(total - data.answers.length).fill(null)).slice(0,total);
+        }
+        // if already submitted redirect to review
+        if(data.submitted){
+          location.href = 'review-english.html';
+          return;
+        }
+      }
+    } catch(err){
+      console.error('Load exam data failed', err);
+    }
+    buildNav();
+    render();
+    startTimer();
+  });
+
+  // keyboard navigation (optional)
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowRight') nextBtn.click();
+    if(e.key === 'ArrowLeft') backBtn.click();
+  });
+
+  // sign out if needed from another UI (not used here)
+</script>
+</body>
+</html>

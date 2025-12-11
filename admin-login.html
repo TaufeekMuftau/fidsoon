@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Login • Rakspark Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root{--navy:#001F3F;--bg:#eaf5ff;--card:#ffffff}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Poppins',sans-serif;height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--bg),#d7eefe)}
+    .card{width:420px;background:var(--card);border-radius:14px;padding:34px;box-shadow:0 20px 60px rgba(0,31,63,0.12);transform:translateY(20px);animation:popIn .6s ease forwards}
+    @keyframes popIn {to {transform:none;opacity:1}}
+    h1{color:var(--navy);font-size:1.6rem;margin-bottom:6px}
+    p{color:#556;margin-bottom:18px}
+    .input{width:100%;padding:14px 16px;border:1.5px solid #e6eef8;border-radius:10px;font-size:1rem;margin-bottom:14px;transition:all .25s}
+    .input:focus{box-shadow:0 8px 30px rgba(0,31,63,0.06);border-color:var(--navy);outline:none}
+    .btn{width:100%;padding:14px;border-radius:10px;border:none;background:var(--navy);color:white;font-weight:700;cursor:pointer;transition:transform .18s}
+    .btn:active{transform:translateY(1px)}
+    .note{font-size:0.9rem;color:#666;margin-top:12px;text-align:center}
+    .small{font-size:0.9rem;color:#888;margin-top:10px;text-align:center}
+    .logo {text-align:center;margin-bottom:12px;color:var(--navy);font-weight:800}
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="admin-login">
+    <div class="logo">Rakspark • Admin</div>
+    <h1 id="admin-login">Admin Sign in</h1>
+    <p>Sign in to manage registered users (admin only).</p>
+
+    <input type="email" id="email" class="input" placeholder="Admin email" value="taufeekmuftau2@gmail.com" aria-label="Admin email" />
+    <input type="password" id="password" class="input" placeholder="Password" aria-label="Password" />
+    <button id="loginBtn" class="btn" aria-label="Sign in">Sign in</button>
+
+    <div class="small">Only <strong>taufeekmuftau2@gmail.com</strong> is authorized.</div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDTDWqG_WAXZO7O6yAxV5lOHUkHZp-wwQk",
+      authDomain: "rackspark.firebaseapp.com",
+      projectId: "rackspark",
+      storageBucket: "rackspark.appspot.com",
+      messagingSenderId: "125488977166",
+      appId: "1:125488977166:web:b519b6871df21662c0f35f"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const ADMIN_EMAIL = "taufeekmuftau2@gmail.com";
+
+    const emailInput = document.getElementById('email');
+    const pwdInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+
+    onAuthStateChanged(auth, (user) => {
+      if (user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) {
+        location.href = "admin-dashboard.html";
+      }
+    });
+
+    loginBtn.addEventListener('click', async () => {
+      const email = emailInput.value.trim();
+      const password = pwdInput.value;
+
+      if (!email || !password) {
+        Swal.fire({ icon: 'warning', title: 'Missing fields', text: 'Please provide email and password.' });
+        return;
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        const user = cred.user;
+        if (!user.email || user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+          await auth.signOut();
+          Swal.fire({ icon: 'error', title: 'Not authorized', text: 'This account is not allowed.' });
+          return;
+        }
+
+        Swal.fire({
+          title: 'Welcome back!',
+          icon: 'success',
+          timer: 900,
+          showConfirmButton: false,
+          willClose: () => { location.href = "admin-dashboard.html"; }
+        });
+
+      } catch (e) {
+        console.error(e);
+        let msg = 'Login failed. Try again.';
+        if (e.code === 'auth/wrong-password') msg = 'Incorrect password.';
+        else if (e.code === 'auth/user-not-found') msg = 'No user found with this email.';
+        else if (e.code === 'auth/too-many-requests') msg = 'Too many attempts. Try later.';
+        Swal.fire({ icon: 'error', title: 'Login error', text: msg });
+      }
+    });
+  </script>
+</body>
+</html>

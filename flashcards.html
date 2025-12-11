@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Flashcards • Rakspark Academy</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root{
+      --sky:#87CEEB;--navy:#001F3F;--gold:#FFD700;--green:#2ed573;--red:#ff4757;--white:#fff;--shadow:rgba(0,31,63,0.25)
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:'Poppins',sans-serif;
+      background:linear-gradient(135deg,var(--sky),#5dade2);
+      min-height:100vh;
+      color:#333;
+      padding:30px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:center
+    }
+    .container{max-width:1000px;width:100%}
+    .card{
+      background:white;
+      border-radius:36px;
+      padding:70px 50px;
+      box-shadow:0 30px 100px var(--shadow);
+      text-align:center
+    }
+    .header h1{font-size:3.8rem;color:var(--navy);font-weight:800;margin-bottom:20px}
+    .header p{font-size:1.6rem;color:#555;margin-bottom:60px}
+
+    .subject-selector{margin:50px 0}
+    .subject-selector select{
+      padding:22px;
+      border:4px solid var(--navy);
+      border-radius:20px;
+      font-size:1.5rem;
+      width:100%;
+      max-width:500px;
+      background:white;
+      color:var(--navy);
+      cursor:pointer;
+      transition:all 0.3s
+    }
+    .subject-selector select:focus{
+      outline:none;
+      border-color:var(--gold);
+      box-shadow:0 0 0 8px rgba(255,215,0,0.2)
+    }
+
+    .flashcard-container{
+      perspective:1200px;
+      margin:80px auto;
+      max-width:750px;
+      height:460px;
+      position:relative
+    }
+    .flashcard{
+      width:100%;height:100%;
+      position:absolute;
+      background:white;
+      border-radius:32px;
+      box-shadow:0 25px 70px rgba(0,0,0,0.22);
+      transform-style:preserve-3d;
+      transition:transform 0.9s cubic-bezier(0.68,-0.55,0.265,1.55);
+      cursor:pointer;
+      user-select:none
+    }
+    .flashcard.flipped{transform:rotateY(180deg)}
+    .front,.back{
+      position:absolute;
+      width:100%;height:100%;
+      backface-visibility:hidden;
+      border-radius:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:50px;
+      font-size:2.1rem;
+      font-weight:600;
+      text-align:center;
+      color:var(--navy)
+    }
+    .front{background:linear-gradient(135deg,#f8fbff,#e8f4ff)}
+    .back{
+      background:linear-gradient(135deg,var(--gold),#ffb300);
+      color:var(--navy);
+      transform:rotateY(180deg)
+    }
+
+    .progress-bar{
+      height:10px;
+      background:#e0e0e0;
+      border-radius:5px;
+      margin:40px auto;
+      max-width:600px;
+      overflow:hidden
+    }
+    .progress-fill{
+      height:100%;
+      background:var(--green);
+      width:0;
+      transition:width 0.6s ease
+    }
+
+    .controls{
+      display:flex;
+      justify-content:center;
+      gap:35px;
+      margin-top:60px;
+      flex-wrap:wrap
+    }
+    .ctrl-btn{
+      padding:20px 45px;
+      background:var(--navy);
+      color:white;
+      border:none;
+      border-radius:50px;
+      font-size:1.5rem;
+      font-weight:700;
+      cursor:pointer;
+      transition:all 0.4s;
+      display:flex;
+      align-items:center;
+      gap:12px
+    }
+    .ctrl-btn:hover{background:#001233;transform:translateY(-6px)}
+    .ctrl-btn:disabled{
+      background:#95a5a6;
+      cursor:not-allowed;
+      transform:none
+    }
+    .ctrl-btn i{font-size:1.9rem}
+
+    .progress-text{
+      margin-top:20px;
+      font-size:1.7rem;
+      color:var(--navy);
+      font-weight:600
+    }
+
+    .back-link{
+      margin-top:90px;
+      display:block;
+      color:var(--navy);
+      font-size:1.5rem;
+      font-weight:600;
+      text-decoration:none
+    }
+    .back-link:hover{color:var(--gold)}
+
+    @media (max-width:480px){
+      .card{padding:50px 25px}
+      .header h1{font-size:2.8rem}
+      .flashcard-container{height:400px}
+      .front,.back{font-size:1.6rem;padding:30px}
+      .ctrl-btn{padding:16px 30px;font-size:1.3rem}
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <div class="header">
+      <h1>Smart Flashcards</h1>
+      <p>Master any topic with spaced repetition & beautiful animations</p>
+    </div>
+
+    <div class="subject-selector">
+      <select id="subjectSelect">
+        <option value="">Select Subject to Begin</option>
+        <option value="English">Use of English</option>
+        <option value="Mathematics">Mathematics</option>
+        <option value="Physics">Physics</option>
+        <option value="Chemistry">Chemistry</option>
+        <option value="Biology">Biology</option>
+        <option value="Government">Government</option>
+        <option value="Economics">Economics</option>
+        <option value="Accounting">Accounting</option>
+      </select>
+    </div>
+
+    <div class="flashcard-container">
+      <div class="flashcard" id="flashcard">
+        <div class="front">Select a subject to begin</div>
+        <div class="back">Answer will appear here</div>
+      </div>
+    </div>
+
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="controls">
+      <button class="ctrl-btn" id="prevBtn" disabled><i class="fas fa-chevron-left"></i> Previous</button>
+      <button class="ctrl-btn" id="flipBtn"><i class="fas fa-sync-alt"></i> Flip Card</button>
+      <button class="ctrl-btn" id="nextBtn" disabled><i class="fas fa-chevron-right"></i> Next</button>
+    </div>
+
+    <div class="progress-text" id="progressText">Card 0 of 0</div>
+
+    <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+  import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDTDWqG_WAXZO7O6yAxV5lOHUkHZp-wwQk",
+    authDomain: "rackspark.firebaseapp.com",
+    projectId: "rackspark",
+    storageBucket: "rackspark.firebasestorage.app",
+    messagingSenderId: "125488977166",
+    appId: "1:125488977166:web:b519b6871df21662c0f35f"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+
+  let currentCard = 0;
+  let cards = [];
+
+  const sampleDecks = {
+    "English": [
+      {front: "Synonym of 'Eloquent'", back: "Fluent and persuasive in speaking"},
+      {front: "What is an oxymoron?", back: "A figure of speech with contradictory terms (e.g., jumbo shrimp)"},
+      {front: "Past tense of 'teach'", back: "Taught"},
+      {front: "Antonym of 'Benevolent'", back: "Malevolent"}
+    ],
+    "Mathematics": [
+      {front: "Formula for area of a circle", back: "πr²"},
+      {front: "What is 15 × 12?", back: "180"},
+      {front: "Solve: x² - 5x + 6 = 0", back: "x = 2 or x = 3"},
+      {front: "Value of sin(90°)", back: "1"}
+    ],
+    "Physics": [
+      {front: "Newton's First Law", back: "An object at rest stays at rest unless acted upon"},
+      {front: "Unit of force", back: "Newton (N)"},
+      {front: "Speed of light in vacuum", back: "3 × 10⁸ m/s"}
+    ],
+    "Chemistry": [
+      {front: "Atomic number of Carbon", back: "6"},
+      {front: "pH of pure water", back: "7"},
+      {front: "Symbol for Gold", back: "Au"}
+    ],
+    "Biology": [
+      {front: "Process of photosynthesis", back: "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂"},
+      {front: "Largest organ in human body", back: "Skin"}
+    ],
+    "Government": [
+      {front: "Father of Political Science", back: "Aristotle"},
+      {front: "Meaning of sovereignty", back: "Supreme authority of the state"}
+    ],
+    "Economics": [
+      {front: "Law of Demand", back: "As price increases, quantity demanded decreases"},
+      {front: "GDP stands for", back: "Gross Domestic Product"}
+    ],
+    "Accounting": [
+      {front: "Basic accounting equation", back: "Assets = Liabilities + Equity"}
+    ]
+  };
+
+  function showUpgradeModal() {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Premium Feature 🔒',
+      html: `
+        <p style="font-size:1.5rem;margin:20px 0">
+          Smart Flashcards are exclusive to <strong>Premium members</strong>
+        </p>
+        <p style="color:#555;font-size:1.3rem">Upgrade now and master any subject 3x faster!</p>
+      `,
+      confirmButtonText: 'Upgrade to Premium Now',
+      cancelButtonText: 'Back to Dashboard',
+      showCancelButton: true,
+      confirmButtonColor: '#001F3F',
+      cancelButtonColor: '#95a5a6',
+      allowOutsideClick: false,
+      allowEscapeKey: false
+    }).then((result) => {
+      if (result.isConfirmed) {
+        location.href = "upgrade.html";
+      } else {
+        location.href = "dashboard.html";
+      }
+    });
+  }
+
+  function loadCards(subject) {
+    cards = sampleDecks[subject] || [];
+    currentCard = 0;
+    updateCard();
+    updateControls();
+  }
+
+  function updateCard() {
+    const cardEl = document.getElementById('flashcard');
+    const frontEl = cardEl.querySelector('.front');
+    const backEl = cardEl.querySelector('.back');
+
+    if (cards.length === 0) {
+      frontEl.textContent = "No flashcards available for this subject yet";
+      backEl.textContent = "";
+      document.getElementById('progressText').textContent = "Card 0 of 0";
+      document.getElementById('progressFill').style.width = "0%";
+      document.getElementById('prevBtn').disabled = true;
+      document.getElementById('nextBtn').disabled = true;
+      return;
+    }
+
+    const current = cards[currentCard];
+    frontEl.textContent = current.front;
+    backEl.textContent = current.back;
+    cardEl.classList.remove('flipped');
+
+    document.getElementById('progressText').textContent = `Card ${currentCard + 1} of ${cards.length}`;
+    document.getElementById('progressFill').style.width = `${((currentCard + 1) / cards.length) * 100}%`;
+  }
+
+  function updateControls() {
+    document.getElementById('prevBtn').disabled = currentCard === 0;
+    document.getElementById('nextBtn').disabled = currentCard === cards.length - 1;
+  }
+
+  document.getElementById('subjectSelect').addEventListener('change', (e) => {
+    if (e.target.value) loadCards(e.target.value);
+  });
+
+  document.getElementById('flipBtn').onclick = () => document.getElementById('flashcard').classList.toggle('flipped');
+  document.getElementById('flashcard').onclick = () => document.getElementById('flashcard').classList.toggle('flipped');
+
+  document.getElementById('nextBtn').onclick = () => { if(currentCard<cards.length-1){currentCard++;updateCard();updateControls();}};
+  document.getElementById('prevBtn').onclick = () => { if(currentCard>0){currentCard--;updateCard();updateControls();}};
+
+  // Auth & Premium Check
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { location.href = "login.html"; return; }
+    const userSnap = await getDoc(doc(db, "users", user.uid));
+    const userData = userSnap.exists() ? userSnap.data() : {};
+    if (!userData.isPremium) showUpgradeModal();
+  });
+
+</script>
+</body>
+</html>
